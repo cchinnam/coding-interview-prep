@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DSA Advanced — Graphs, DP, Backtracking & More</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0a0a14; --bg-secondary: #12121f; --bg-card: #16162a; --bg-code: #1a1a2e;
+      --text-primary: #e2e8f0; --text-secondary: #94a3b8; --text-muted: #64748b;
+      --accent: #6366f1; --purple: #8b5cf6; --green: #10b981; --orange: #f59e0b;
+      --red: #ef4444; --blue: #3b82f6; --cyan: #06b6d4; --pink: #ec4899;
+      --border: #1e293b; --border-accent: rgba(99, 102, 241, 0.3);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg-primary); color: var(--text-primary); line-height: 1.6; overflow-x: hidden; }
+    .navbar { position: fixed; top: 0; width: 100%; background: rgba(10,10,20,0.95); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); z-index: 1000; padding: 0 20px; }
+    .nav-inner { max-width: 1400px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; height: 60px; }
+    .nav-logo { font-size: 1.2rem; font-weight: 800; background: linear-gradient(135deg, var(--accent), var(--pink)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .nav-links { display: flex; gap: 6px; list-style: none; flex-wrap: wrap; }
+    .nav-links a { color: var(--text-secondary); text-decoration: none; font-size: 0.78rem; font-weight: 500; padding: 6px 10px; border-radius: 6px; transition: all 0.2s; }
+    .nav-links a:hover, .nav-links a.active { color: var(--accent); background: rgba(99,102,241,0.1); }
+    .back-link { display: inline-flex; align-items: center; gap: 6px; color: var(--accent); text-decoration: none; font-size: 0.82rem; font-weight: 500; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border-accent); transition: all 0.2s; }
+    .back-link:hover { background: rgba(99,102,241,0.1); }
+    .hero { padding: 100px 20px 40px; text-align: center; background: radial-gradient(ellipse at center top, rgba(236,72,153,0.08), transparent 60%); }
+    .hero h1 { font-size: 2.8rem; font-weight: 900; margin-bottom: 12px; background: linear-gradient(135deg, #fff, var(--pink)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero p { color: var(--text-secondary); font-size: 1.1rem; max-width: 650px; margin: 0 auto 20px; }
+    .hero-stats { display: flex; justify-content: center; gap: 30px; flex-wrap: wrap; }
+    .stat { text-align: center; }
+    .stat-num { font-size: 2rem; font-weight: 800; color: var(--pink); }
+    .stat-label { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+    .hero-nav { display: flex; justify-content: center; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+    .section { max-width: 1400px; margin: 0 auto; padding: 40px 20px; }
+    .section-header { text-align: center; margin-bottom: 30px; }
+    .section-header h2 { font-size: 1.8rem; font-weight: 800; margin-bottom: 8px; }
+    .section-header p { color: var(--text-secondary); font-size: 0.95rem; }
+    .section-divider { height: 1px; background: linear-gradient(90deg, transparent, var(--border-accent), transparent); margin: 20px 0; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 100px; font-size: 0.68rem; font-weight: 600; margin: 2px; }
+    .badge-easy { background: rgba(16,185,129,0.15); color: var(--green); }
+    .badge-medium { background: rgba(245,158,11,0.15); color: var(--orange); }
+    .badge-hard { background: rgba(239,68,68,0.15); color: var(--red); }
+    .badge-pattern { background: rgba(99,102,241,0.12); color: var(--accent); }
+    .topic-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; transition: all 0.3s; cursor: pointer; margin-bottom: 16px; }
+    .topic-card:hover { border-color: var(--border-accent); box-shadow: 0 8px 30px rgba(99,102,241,0.08); }
+    .topic-header { padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .topic-title { font-size: 1.05rem; font-weight: 700; flex: 1; }
+    .topic-subtitle { font-size: 0.82rem; color: var(--text-secondary); padding: 0 20px 12px; }
+    .expand-hint { font-size: 0.7rem; color: var(--text-muted); text-align: right; padding: 0 20px 10px; }
+    .topic-card.expanded .expand-hint { display: none; }
+    .topic-expand { max-height: 0; overflow: hidden; transition: max-height 0.5s ease; }
+    .topic-card.expanded .topic-expand { max-height: 12000px; }
+    .topic-expand-inner { padding: 0 20px 24px; border-top: 1px solid var(--border); }
+    pre { background: var(--bg-code); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; overflow-x: auto; margin: 10px 0; font-size: 0.8rem; line-height: 1.6; }
+    code { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; }
+    .keyword { color: #c792ea; } .func { color: #82aaff; } .string { color: #c3e88d; }
+    .comment { color: #546e7a; } .number { color: #f78c6c; } .builtin { color: #ffcb6b; } .param { color: #f07178; }
+    .complexity { display: flex; gap: 12px; margin: 10px 0; flex-wrap: wrap; }
+    .complexity-item { background: rgba(99,102,241,0.08); border: 1px solid rgba(99,102,241,0.2); border-radius: 8px; padding: 8px 14px; min-width: 120px; }
+    .complexity-label { font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .complexity-val { font-family: 'JetBrains Mono', monospace; font-size: 0.95rem; font-weight: 700; color: var(--green); }
+    .insight { background: rgba(16,185,129,0.06); border-left: 3px solid var(--green); border-radius: 0 8px 8px 0; padding: 10px 14px; margin: 10px 0; font-size: 0.82rem; color: var(--text-secondary); }
+    .insight strong { color: var(--green); }
+    .warn { background: rgba(245,158,11,0.06); border-left: 3px solid var(--orange); border-radius: 0 8px 8px 0; padding: 10px 14px; margin: 10px 0; font-size: 0.82rem; color: var(--text-secondary); }
+    .warn strong { color: var(--orange); }
+    .ascii-diagram { background: var(--bg-code); border: 1px solid var(--border); border-radius: 8px; padding: 16px 20px; margin: 12px 0; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; line-height: 1.5; color: var(--cyan); white-space: pre; }
+    .sub-heading { font-size: 0.95rem; font-weight: 700; color: var(--accent); margin: 20px 0 10px; padding-bottom: 6px; border-bottom: 1px solid rgba(99,102,241,0.15); }
+    .side-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .cmp-table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.82rem; }
+    .cmp-table th { background: var(--bg-code); color: var(--accent); text-align: left; padding: 10px 14px; font-weight: 600; border-bottom: 2px solid var(--border-accent); }
+    .cmp-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); color: var(--text-secondary); }
+    .cmp-table tr:hover td { background: rgba(99,102,241,0.04); }
+    .cmp-table code { background: var(--bg-code); padding: 2px 6px; border-radius: 4px; font-size: 0.78rem; }
+    .val-best { color: var(--green); font-weight: 600; }
+    .val-avg { color: var(--orange); font-weight: 600; }
+    .val-worst { color: var(--red); font-weight: 600; }
+    .scroll-top { position: fixed; bottom: 30px; right: 30px; width: 44px; height: 44px; background: var(--pink); border: none; border-radius: 50%; color: #fff; font-size: 1.2rem; cursor: pointer; opacity: 0; transition: all 0.3s; z-index: 100; }
+    .scroll-top.visible { opacity: 1; }
+    .scroll-top:hover { transform: translateY(-3px); }
+    @media (max-width: 768px) { .hero h1 { font-size: 1.8rem; } .side-grid { grid-template-columns: 1fr; } .nav-links { display: none; } .complexity { flex-direction: column; } .hero-nav { flex-direction: column; align-items: center; } }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <div class="nav-logo">DSA Advanced</div>
+    <ul class="nav-links">
+      <li><a href="#graphs">Graphs</a></li>
+      <li><a href="#dp">DP</a></li>
+      <li><a href="#backtracking">Backtracking</a></li>
+      <li><a href="#stacks-queues">Stacks</a></li>
+      <li><a href="#tries">Tries</a></li>
+      <li><a href="#greedy">Greedy</a></li>
+      <li><a href="#sliding-window">Window</a></li>
+      <li><a href="#bits">Bits</a></li>
+      <li><a href="#strings">Strings</a></li>
+      <li><a href="index.html" style="color: var(--purple);">← Problems</a></li>
+      <li><a href="data-structures.html" style="color: var(--cyan);">← DS Basics</a></li>
+      <li><a href="design-patterns.html" style="color: #14b8a6;">Patterns →</a></li>
+    </ul>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-nav">
+    <a href="index.html" class="back-link">← Coding Interview Prep</a>
+    <a href="data-structures.html" class="back-link">← DS & Algorithms</a>
+  </div>
+  <h1 style="margin-top: 20px;">Advanced DSA Patterns</h1>
+  <p>Graphs, Dynamic Programming, Backtracking, Tries, Greedy, Sliding Window, Bit Manipulation — the patterns that separate good from great.</p>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">9</div><div class="stat-label">Topics</div></div>
+    <div class="stat"><div class="stat-num">30+</div><div class="stat-label">Algorithms</div></div>
+    <div class="stat"><div class="stat-num">50+</div><div class="stat-label">Code Snippets</div></div>
+  </div>
+</section>
+
+<!-- ========== GRAPHS ========== -->
+<section class="section" id="graphs">
+  <div class="section-header">
+    <h2>Graphs</h2>
+    <p>Representation, traversal, shortest path, topological sort, Union-Find</p>
+  </div>
+
+  <!-- Graph Representation -->
+  <div class="topic-card" data-search="graph adjacency list matrix representation directed undirected weighted">
+    <div class="topic-header">
+      <span class="topic-title">Graph Representation</span>
+      <div><span class="badge badge-easy">Easy</span><span class="badge badge-pattern">Foundation</span></div>
+    </div>
+    <div class="topic-subtitle">Adjacency list (sparse) vs adjacency matrix (dense). Know when to use each.</div>
+    <div class="expand-hint">click to expand</div>
+    <div class="topic-expand"><div class="topic-expand-inner">
+      <div class="ascii-diagram">Graph:         Adjacency List:        Adjacency Matrix:
+  0 --- 1      0: [1, 2]              0  1  2  3
+  |   / |      1: [0, 2, 3]        0 [0, 1, 1, 0]
+  |  /  |      2: [0, 1]           1 [1, 0, 1, 1]
+  2     3      3: [1]              2 [1, 1, 0, 0]
+                                   3 [0, 1, 0, 0]</div>
+      <pre><code><span class="comment"># Adjacency List (most common for interviews)</span>
+<span class="keyword">from</span> collections <span class="keyword">import</span> defaultdict
+
+graph = defaultdict(<span class="builtin">list</span>)
+edges = [[<span class="number">0</span>,<span class="number">1</span>], [<span class="number">0</span>,<span class="number">2</span>], [<span class="number">1</span>,<span class="number">2</span>], [<span class="number">1</span>,<span class="number">3</span>]]
+<span class="keyword">for</span> u, v <span class="keyword">in</span> edges:
+    graph[u].append(v)
+    graph[v].append(u)    <span class="comment"># remove for directed graph</span>
+
+<span class="comment"># Weighted graph</span>
+graph[u].append((v, weight))
+
+<span class="comment"># Adjacency Matrix</span>
+n = <span class="number">4</span>
+matrix = [[<span class="number">0</span>] * n <span class="keyword">for</span> _ <span class="keyword">in</span> <span class="builtin">range</span>(n)]
+<span class="keyword">for</span> u, v <span class="keyword">in</span> edges:
+    matrix[u][v] = <span class="number">1</span>
+    matrix[v][u] = <span class="number">1</span></code></pre>
+      <div style="overflow-x: auto;">
+        <table class="cmp-table">
+          <thead><tr><th></th><th>Adjacency List</th><th>Adjacency Matrix</th></tr></thead>
+          <tbody>
+            <tr><td>Space</td><td class="val-best">O(V + E)</td><td class="val-avg">O(V&sup2;)</td></tr>
+            <tr><td>Check edge exists</td><td class="val-avg">O(degree)</td><td class="val-best">O(1)</td></tr>
+            <tr><td>Get neighbors</td><td class="val-best">O(degree)</td><td class="val-avg">O(V)</td></tr>
+            <tr><td>Best for</td><td>Sparse graphs</td><td>Dense graphs</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="insight"><strong>Key:</strong> Use adjacency list for interviews (almost always). Use <code>defaultdict(list)</code> for clean code.</div>
+    </div></div>
+  </div>
+
+  <!-- Graph DFS & BFS -->
+  <div class="topic-card" data-search="graph dfs bfs traversal visited connected components">
+    <div class="topic-header">
+      <span class="topic-title">Graph DFS & BFS</span>
+      <div><span class="badge badge-medium">Medium</span><span class="badge badge-pattern">Traversal</span></div>
+    </div>
+    <div class="topic-subtitle">DFS for path finding & cycle detection. BFS for shortest path in unweighted graphs.</div>
+    <div class="expand-hint">click to expand</div>
+    <div class="topic-expand"><div class="topic-expand-inner">
+      <div class="side-grid">
+        <div>
+          <div class="sub-heading">DFS (Recursive)</div>
+          <pre><code><span class="keyword">def</span> <span class="func">dfs</span>(<span class="param">graph</span>, <span class="param">node</span>, <span class="param">visited</span>):
+    visited.add(node)
+    <span class="keyword">for</span> neighbor <span class="keyword">in</span> graph[node]:
+        <span class="keyword">if</span> neighbor <span class="keyword">not in</span> visited:
+            dfs(graph, neighbor, visited)
+
+<span class="comment"># Count connected components</span>
+<span class="keyword">def</span> <span class="func">count_components</span>(<span class="param">n</span>, <span class="param">edges</span>):
+    graph = defaultdict(<span class="builtin">list</span>)
+    <span class="keyword">for</span> u, v <span class="keyword">in</span> edges:
+        graph[u].append(v)
+        graph[v].append(u)
+    visited = <span class="builtin">set</span>()
+    count = <span class="number">0</span>
+    <span class="keyword">for</span> i <span class="keyword">in</span> <span class="builtin">range</span>(n):
+        <span class="keyword">if</span> i <span class="keyword">not in</span> visited:
+            dfs(graph, i, visited)
+            count += <span class="number">1</span>
+    <span class="keyword">return</span> count</code></pre>
+        </div>
+        <div>
+          <div class="sub-heading">BFS (Shortest Path)</div>
+          <pre><code><span class="keyword">from</span> collections <span class="keyword">import</span> deque
+
+<span class="keyword">def</span> <span class="func">bfs_shortest</span>(<span class="param">graph</span>, <span class="param">start</span>, <span class="param">end</span>):
+    queue = deque([(start, <span class="number">0</span>)])
+    visited = {start}
+    <span class="keyword">while</span> queue:
+        node, dist = queue.popleft()
+        <span class="keyword">if</span> node == end:
+            <span class="keyword">return</span> dist
+        <span class="keyword">for</span> neighbor <span class="keyword">in</span> graph[node]:
+            <span class="keyword">if</span> neighbor <span class="keyword">not in</span> visited:
+                visited.add(neighbor)
+                queue.append((neighbor, dist+<span class="number">1</span>))
+    <span class="keyword">return</span> -<span class="number">1</span>  <span class="comment"># not reachable</span></code></pre>
+        </div>
+      </div>
+      <div class="insight"><strong>Key:</strong> BFS gives shortest path in unweighted graphs. Always add to visited WHEN ENQUEUEING, not when dequeuing (avoids duplicates).</div>
+    </div></div>
+  </div>
+
+  <!-- Topological Sort -->
+  <div class="topic-card" data-search="topological sort dag directed acyclic graph kahn bfs course schedule">
+    <div class="topic-header">
+      <span class="topic-title">Topological Sort</span>
+      <div><span class="badge badge-medium">Medium</span><span class="badge badge-pattern">DAG Only</span></div>
+    </div>
+    <div class="topic-subtitle">Linear ordering of vertices where u comes before v for every edge (u→v). Only for DAGs.</div>
+    <div class="expand-hint">click to expand</div>
+    <div class="topic-expand"><div class="topic-expand-inner">
+      <div class="ascii-diagram">Course prerequisites:        Topological order:
+  0 → 1 → 3                  0, 2, 1, 3, 4
+  0 → 2 → 3                  (take 0 first, then 1 or 2, etc.)
+  2 → 4</div>
+      <pre><code><span class="comment"># Kahn's Algorithm (BFS - preferred for interviews)</span>
+<span class="keyword">from</span> collections <span class="keyword">import</span> deque, defaultdict
+
+<span class="keyword">def</span> <span class="func">topological_sort</span>(<span class="param">num_courses</span>, <span class="param">prerequisites</span>):
+    graph = defaultdict(<span class="builtin">list</span>)
+    in_degree = [<span class="number">0</span>] * num_courses
+
+    <span class="keyword">for</span> course, prereq <span class="keyword">in</span> prerequisites:
+        graph[prereq].append(course)
+        in_degree[course] += <span class="number">1</span>
+
+    <span class="comment"># Start with nodes that have no prerequisites</span>
+    queue = deque(i <span class="keyword">for</span> i <span class="keyword">in</span> <span class="builtin">range</span>(num_courses) <span class="keyword">if</span> in_degree[i] == <span class="number">0</span>)
+    order = []
+
+    <span class="keyword">while</span> queue:
+        node = queue.popleft()
+        order.append(node)
+        <span class="keyword">for</span> neighbor <span class="keyword">in</span> graph[node]:
+            in_degree[neighbor] -= <span class="number">1</span>
+            <span class="keyword">if</span> in_degree[neighbor] == <span class="number">0</span>:
+                queue.append(neighbor)
+
+    <span class="keyword">if</span> <span class="builtin">len</span>(order) == num_courses:
+        <span class="keyword">return</span> order       <span class="comment"># valid ordering</span>
+    <span class="keyword">return</span> []              <span class="comment"># cycle exists!</span></code></pre>
+      <div class="complexity">
+        <div class="complexity-item"><div class="complexity-label">Time</div><div class="complexity-val">O(V + E)</div></div>
+        <div class="complexity-item"><div class="complexity-label">Space</div><div class="complexity-val">O(V + E)</div></div>
+      </div>
+      <div class="insight"><strong>Key:</strong> If result length &lt; total nodes → cycle exists. This is the "Course Schedule" problem on LeetCode. In-degree = number of incoming edges.</div>
+    </div></div>
+  </div>
+
+  <!-- Dijkstra -->
+  <div class="topic-card" data-search="dijkstra shortest path weighted graph priority queue heap">
+    <div class="topic-header">
+      <span class="topic-title">Dijkstra's Shortest Path</span>
+      <div><span class="badge badge-medium">Medium</span><span class="badge badge-pattern">Weighted Graph</span></div>
+    </div>
+    <div class="topic-subtitle">Shortest path in weighted graph with non-negative edges. Uses min-heap (priority queue).</div>
+    <div class="expand-hint">click to expand</div>
+    <div class="topic-expand"><div class="topic-expand-inner">
+      <div class="ascii-diagram">     1
+  A ——→ B
+  |     ↑ \
+ 4|    2|  \1
+  ↓     |   ↓
+  C ——→ D → E
+    3      2
+
+Shortest from A: A→B(1), A→B→E(2), A→B→D(3)... not A→C→D(7)</div>
+      <pre><code><span class="keyword">import</span> heapq
+<span class="keyword">from</span> collections <span class="keyword">import</span> defaultdict
+
+<span class="keyword">def</span> <span class="func">dijkstra</span>(<span class="param">graph</span>, <span class="param">start</span>):
+    <span class="comment"># graph[u] = [(v, weight), ...]</span>
+    dist = {start: <span class="number">0</span>}
+    heap = [(<span class="number">0</span>, start)]       <span class="comment"># (distance, node)</span>
+
+    <span class="keyword">while</span> heap:
+        d, u = heapq.heappop(heap)
+        <span class="keyword">if</span> d > dist.get(u, <span class="builtin">float</span>(<span class="string">'inf'</span>)):
+            <span class="keyword">continue</span>           <span class="comment"># skip outdated entry</span>
+        <span class="keyword">for</span> v, w <span class="keyword">in</span> graph[u]:
+            new_dist = d + w
+            <span class="keyword">if</span> new_dist < dist.get(v, <span class="builtin">float</span>(<span class="string">'inf'</span>)):
+                dist[v] = new_dist
+                heapq.heappush(heap, (new_dist, v))
+
+    <span class="keyword">return</span> dist  <span class="comment"># {node: shortest_distance}</span>
+
+<span class="comment"># Example: Network Delay Time</span>
+<span class="keyword">def</span> <span class="func">network_delay</span>(<span class="param">times</span>, <span class="param">n</span>, <span class="param">k</span>):
+    graph = defaultdict(<span class="builtin">list</span>)
+    <span class="keyword">for</span> u, v, w <span class="keyword">in</span> times:
+        graph[u].append((v, w))
+    dist = dijkstra(graph, k)
+    <span class="keyword">if</span> <span class="builtin">len</span>(dist) == n:
+        <span class="keyword">return</span> <span class="builtin">max</span>(dist.values())
+    <span class="keyword">return</span> -<span class="number">1</span></code></pre>
+      <div class="complexity">
+        <div class="complexity-item"><div class="complexity-label">Time</div><div class="complexity-val">O((V+E) log V)</div></div>
+        <div class="complexity-item"><div class="complexity-label">Space</div><div class="complexity-val">O(V)</div></div>
+      </div>
+      <div class="warn"><strong>Limitation:</strong> Does NOT work with negative edge weights. Use Bellman-Ford for negative weights.</div>
+    </div></div>
+  </div>
+
+  <!-- Union-Find -->
+  <div class="topic-card" data-search="union find disjoint set connected components cycle detection">
+    <div class="topic-header">
+      <span class="topic-title">Union-Find (Disjoint Set)</span>
+      <div><span class="badge badge-medium">Medium</span><span class="badge badge-pattern">Connected Components</span></div>
+    </div>
+    <div class="topic-subtitle">Efficient grouping and connectivity queries. Path compression + union by rank = near O(1).</div>
+    <div class="expand-hint">click to expand</div>
+    <div class="topic-expand"><div class="topic-expand-inner">
+      <div class="ascii-diagram">Union(0,1)  Union(2,3)  Union(1,3)    Find(0)==Find(3)?
+{0,1} {2,3}  →  {0,1} {2,3}  →  {0,1,2,3}     → YES, connected!</div>
+      <pre><code><span class="keyword">class</span> <span class="func">UnionFind</span>:
+    <span class="keyword">def</span> <span class="func">__init__</span>(<span class="param">self</span>, <span class="param">n</span>):
+        self.parent = <span class="builtin">list</span>(<span class="builtin">range</span>(n))
+        self.rank = [<span class="number">0</span>] * n
+        self.components = n
+
+    <span class="keyword">def</span> <span class="func">find</span>(<span class="param">self</span>, <span class="param">x</span>):
+        <span class="keyword">if</span> self.parent[x] != x:
+            self.parent[x] = self.find(self.parent[x])  <span class="comment"># path compression</span>
+        <span class="keyword">return</span> self.parent[x]
+
+    <span class="keyword">def</span> <span class="func">union</span>(<span class="param">self</span>, <span class="param">x</span>, <span class="param">y</span>):
+        px, py = self.find(x), self.find(y)
+        <span class="keyword">if</span> px == py: <span class="keyword">return</span> <span class="builtin">False</span>  <span class="comment"># already connected</span>
+        <span class="keyword">if</span> self.rank[px] < self.rank[py]:
+            px, py = py, px
+        self.parent[py] = px           <span class="comment"># union by rank</span>
+        <span class="keyword">if</span> self.rank[px] == self.rank[py]:
+            self.rank[px] += <span class="number">1</span>
+        self.components -= <span class="number">1</span>
+        <span class="keyword">return</span> <span class="builtin">True</span>
+
+    <span class="keyword">def</span> <span class="func">connected</span>(<span class="param">self</span>, <span class="param">x</span>, <span class="param">y</span>):
+        <span class="keyword">return</span> self.find(x) == self.find(y)
+
+<span class="comment"># Detect cycle in undirected graph</span>
+<span class="keyword">def</span> <span class="func">has_cycle</span>(<span class="param">n</span>, <span class="param">edges</span>):
+    uf = UnionFind(n)
+    <span class="keyword">for</span> u, v <span class="keyword">in</span> edges:
+        <span class="keyword">if not</span> uf.union(u, v):
+            <span class="keyword">return</span> <span class="builtin">True</span>   <span class="comment"># already connected = cycle</span>
+    <span class="keyword">return</span> <span class="builtin">False</span></code></pre>
+      <div class="complexity">
+        <div class="complexity-item"><div class="complexity-label">Find/Union</div><div class="complexity-val">O(&alpha;(n)) &asymp; O(1)</div></div>
+        <div class="complexity-item"><div class="complexity-label">Space</div><div class="complexity-val">O(n)</div></div>
+      </div>
+      <div class="insight"><strong>Key:</strong> Path compression flattens the tree on find(). Union by rank keeps tree balanced. Use for: connected components, cycle detection, Kruskal's MST.</div>
+    </div></div>
+  </div>
+
+  <!-- Cycle Detection -->
+  <div class="topic-card" data-search="cycle detection directed graph coloring back edge">
+    <div class="topic-header">
+      <span class="topic-title">Cycle Detection in Directed Graph</span>
+      <div><span class="badge badge-medium">Medium</span><span class="badge badge-pattern">3-Color DFS</span></div>
+    </div>
+    <div class="topic-subtitle">Use 3 colors: WHITE (unvisited), GRAY (in current path), BLACK (done). Back edge to GRAY = cycle.</div>
+    <div class="expand-hint">click to expand</div>
+    <div class="topic-expand"><div class="topic-expand-inner">
+      <pre><code><span class="keyword">def</span> <span class="func">has_cycle_directed</span>(<span class="param">graph</span>, <span class="param">n</span>):
+    WHITE, GRAY, BLACK = <span class="number">0</span>, <span class="number">1</span>, <span class="number">2</span>
+    color = [WHITE] * n
+
+    <span class="keyword">def</span> <span class="func">dfs</span>(<span class="param">node</span>):
+        color[node] = GRAY        <span class="comment"># currently exploring</span>
+        <span class="keyword">for</span> neighbor <span class="keyword">in</span> graph[node]:
+            <span class="keyword">if</span> color[neighbor] == GRAY:
+                <span class="keyword">return</span> <span class="builtin">True</span>    <span class="comment"># back edge = cycle!</span>
+            <span class="keyword">if</span> color[neighbor] == WHITE <span class="keyword">and</span> dfs(neighbor):
+                <span class="keyword">return</span> <span class="builtin">True</span>
+        color[node] = BLACK       <span class="comment"># done with this node</span>
+        <span class="keyword">return</span> <span class="builtin">False</span>
+
+    <span class="keyword">for</span> i <span class="keyword">in</span> <span class="builtin">range</span>(n):
+        <span class="keyword">if</span> color[i] == WHITE <span class="keyword">and</span> dfs(i):
+            <span class="keyword">return</span> <span class="builtin">True</span>
+    <span class="keyword">return</span> <span class="builtin">False</span></code></pre>
+      <div class="insight"><strong>Key:</strong> For undirected graphs, use Union-Find. For directed graphs, use 3-color DFS. GRAY node meeting GRAY = cycle.</div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ========== DYNAMIC PROGRAMMING ========== -->
+<section class="section" id="dp">
+  <div class="section-divider"></div>
+  <div class="section-header">
+    <h2>Dynamic Programming Patterns</h2>
+    <p>The 6 DP patterns that cover 90% of interview problems</p>
+  </div>
+
+  <!-- DP Framework -->
+  <div class="topic-card" data-search="dynamic programming framework memoization tabulation top down bottom up">
+    <div class="topic-header">
+      <span class="topic-title">DP Framework & Approach</span>
+      <div><span class="badge badge-medium">Medium</span><span class="badge badge-pattern">Foundation</span></div>
+    </div>
+    <div class="topic-subtitle">Top-down (memoization) vs Bottom-up (tabulation). Same idea, different direction.</div>
+    <div class="expand-hint">click to expand</div>
+    <div class="topic-expand"><div class="topic-expand-inner">
+      <div class="ascii-diagram">When to use DP?
+1. Optimal substructure: optimal solution uses optimal sub-solutions
+2. Overlapping subproblems: same subproblem solved multiple times
+
+Steps:
+1. Define state: what info do I need? → dp[i] = ...
+2. Recurrence: how does dp[i] relate to smaller subproblems?
+3. Base case: what is dp[0]?
+4. Order: compute smaller states before larger
+5. Answer: which dp[?] is the final answer?</div>
+      <div class="side-grid">
+        <div>
+          <div class="sub-heading">Top-Down (Memoization)</div>
+          <pre><code><span class="keyword">from</span> functools <span class="keyword">import</span> lru_cache
+
+@lru_cache(maxsize=<span class="builtin">None</span>)
+<span class="keyword">def</span> <span class="func">fib</span>(<span class="param">n</span>):
+    <span class="keyword">if</span> n <= <span class="number">1</span>: <span class="keyword">return</span> n
+    <span class="keyword">return</span> fib(n-<span class="number">1</span>) + fib(n-<span class="number">2</span>)
+
+<span class="comment"># Or manual memo</span>
+memo = {}
+<span class="keyword">def</span> <span class="func">fib</span>(<span class="param">n</span>):
+    <span class="keyword">if</span> n <span class="keyword">in</span> memo: <span class="keyword">return</span> memo[n]
+    <span class="keyword">if</span> n <= <span class="number">1</span>: <span class="keyword">return</span> n
+    memo[n] = fib(n-<span class="number">1</span>) + fib(n-<span class="number">2</span>)
+    <span class="keyword">return</span> memo[n]</code></pre>
+        </div>
+        <div>
+          <div class="sub-heading">Bottom-Up (Tabulation)</div>
+          <pre><code><span class="keyword">def</span> <span class="func">fib</span>(<span class="param">n</span>):
+    <span class="keyword">if</span> n <= <span class="number">1</span>: <span class="keyword">return</span> n
+    dp = [<span class="number">0</span>] * (n + <span class="number">1</span>)
+    dp[<span class="number">1</span>] = <span class="number">1</span>
+    <span class="keyword">for</span> i <span class="keyword">in</span> <span class="builtin">range</span>(<span class="number">2</span>, n + <span class="number">1</span>):
+        dp[i] = dp[i-<span class="number">1</span>] + dp[i-<span class="number">2</span>]
+    <span class="keyword">return</span> dp[n]
+
+<span class="comment"># Space-optimized</span>
+<span class="keyword">def</span> <span class="func">fib</span>(<span class="param">n</span>):
+    <span class="keyword">if</span> n <= <span class="number">1</span>: <span class="keyword">return</span> n
+    a, b = <span class="number">0</span>, <span class="number">1</span>
+    <span class="keyword">for</span> _ <span class="keyword">in</span> <span class="builtin">range</span>(<span class="number">2</span>, n + <span class="number">1</span>):
+        a, b = b, a + b
+    <span class="keyword">return</span> b</code></pre>
+        </div>
+      </div>
+      <div class="insight"><strong>Key:</strong> Start with top-down (easier), then convert to bottom-up if needed. Use <code>@lru_cache</code> for quick memoization.</div>
+    </div></div>
+  </div>
+
+  <!-- 0/1 Knapsack -->
+  <div class="topic-card" data-search="knapsack 0/1 subset sum target partition equal">
+    <div class="topic-header">
+      <span class="topic-title">0/1 Knapsack Pattern</span>
+      <div><span class="badge badge-medium">Medium</span><span class="badge badge-pattern">Include or Exclude</span></div>
+    </div>
+    <div class="topic-subtitle">For each item: include it or skip it. Variants: subset sum, partition equal subset, target sum.</div>
+    <div class="expand-hint">click to expand</div>
+    <div class="topic-expand"><div class="topic-expand-inner">
+      <pre><code><span class="comment"># Classic 0/1 Knapsack</span>
+<span class="keyword">def</span> <span class="func">knapsack</span>(<span class="param">weights</span>, <span class="param">values</span>, <span class="param">capacity</span>):
+    n = <span class="builtin">len</span>(weights)
+    dp = [[<span class="number">0</span>] * (capacity + <span class="number">1</span>) <span class="keyword">for</span> _ <span class="keyword">in</span> <span class="builtin">range</span>(n + <span class="number">1</span>)]
+    <span class="keyword">for</span> i <span class="keyword">in</span> <span class="builtin">range</span>(<span class="number">1</span>, n + <span class="number">1</span>):
+        <span class="keyword">for</span> w <span class="keyword">in</span> <span class="builtin">range</span>(capacity + <span class="number">1</span>):
+            dp[i][w] = dp[i-<span class="number">1</span>][w]               <span class="comment"># skip item</span>
+            <span class="keyword">if</span> weights[i-<span class="number">1</span>] <= w:
+                dp[i][w] = <span class="builtin">max</span>(dp[i][w],
+                    dp[i-<span class="number">1</span>][w - weights[i-<span class="number">1</span>]] + values[i-<span class="number">1</span>])  <span class="comment"># take item</span>
+    <span class="keyword">return</span> dp[n][capacity]
+
+<span class="comment"># Subset Sum (can we make target?)</span>
+<span class="keyword">def</span> <span class="func">can_sum</span>(<span class="param">nums</span>, <span class="param">target</span>):
+    dp = [<span class="builtin">False</span>] * (target + <span class="number">1</span>)
+    dp[<span class="number">0</span>] = <span class="builtin">True</span>
+    <span class="keyword">for</span> num <span class="keyword">in</span> nums:
+        <span class="keyword">for</span> t <span class="keyword">in</span> <span class="builtin">range</span>(target, num - <span class="number">1</span>, -<span class="number">1</span>):  <span class="comment"># reverse!</span>
+            dp[t] = dp[t] <span class="keyword">or</span> dp[t - num]
+    <span class="keyword">return</span> dp[target]
+
+<span class="comment"># Partition Equal Subset Sum</span>
+<span class="keyword">def</span> <span class="func">can_partition</span>(<span class="param">nums</span>):
+    total = <span class="builtin">sum</span>(nums)
+    <span class="keyword">if</span> total % <span class="number">2</span>: <span class="keyword">return</span> <span class="builtin">False</span>
+    <span class="keyword">return</span> can_sum(nums, total // <span class="number">2</span>)</code></pre>
+      <div class="insight"><strong>Key:</strong> 0/1 = each item used at most once. Iterate capacity in REVERSE for 1D optimization. Unbounded knapsack = iterate forward.</div>
+    </div></div>
+  </div>
+
+  <!-- LCS & Edit Distance -->
+  <div class="topic-card" data-search="longest common subsequence lcs edit distance levenshtein two string dp">
+    <div class="topic-header">
+      <span class="topic-title">LCS & Edit Distance</span>
+      <div><span class="badge badge-medium">Medium</span><span class="badge badge-pattern">Two Strings DP</span></div>
+    </div>
+    <div class="topic-subtitle">2D DP on two strings. LCS, edit distance, and longest common substring.</div>
+    <div class="expand-hint">click to expand</div>
+    <div class="topic-expand"><div class="topic-expand-inner">
+      <div class="ascii-diagram">LCS("ABCBDAB", "BDCAB") = "BCAB" (length 4)
+
+     ""  B  D  C  A  B
+  ""  0  0  0  0  0  0
+  A   0  0  0  0  1  1
+  B   0  1  1  1  1  2
+  C   0  1  1  2  2  2
+  B   0  1  1  2  2  3
+  D   0  1  2  2  2  3
+  A   0  1  2  2  3  3
+  B   0  1  2  2  3  4</div>
+      <pre><code><span class="comment"># Longest Common Subsequence</span>
+<span class="keyword">def</span> <span class="func">lcs</span>(<span class="param">s1</span>, <span class="param">s2</span>):
+    m, n = <span class="builtin">len</span>(s1), <span class="builtin">len</span>(s2)
+    dp = [[<span class="number">0</span>] * (n + <span class="number">1</span>) <span class="keyword">for</span> _ <span class="keyword">in</span> <span class="builtin">range</span>(m + <span class="number">1</span>)]
+    <span class="keyword">for</span> i <span class="keyword">in</span> <span class="builtin">range</span>(<span class="number">1</span>, m + <span class="number">1</span>):
+        <span class="keyword">for</span> j <span class="keyword">in</span> <span class="builtin">range</span>(<span class="number">1</span>, n + <span class="number">1</span>):
+            <span class="keyword">if</span> s1[i-<span class="number">1</span>] == s2[j-<span class="number">1</span>]:
+                dp[i][j] = dp[i-<span class="number">1</span>][j-<span class="number">1</span>] + <span class="number">1</span>
+            <span class="keyword">else</span>:
+                dp[i][j] = <span class="builtin">max</span>(dp[i-<span class="number">1</span>][j], dp[i][j-<span class="number">1</span>])
+    <span class="keyword">return</span> dp[m][n]
+
+<span class="comment"># Edit Distance (Levenshtein)</span>
+<span class="keyword">def</span> <span class="func">edit_distance</span>(<span class="param">s1</span>, <span class="param">s2</span>):
+    m, n = <span class="builtin">len</span>(s1), <span class="builtin">len</span>(s2)
+    dp = [[<span class="number">0</span>] * (n + <span class="number">1</span>) <span class="keyword">for</span> _ <span class="keyword">in</span> <span class="builtin">range</span>(m + <span class="number">1</span>)]
+    <span class="keyword">for</span> i <span class="keyword">in</span> <span class="builtin">range</span>(m + <span class="number">1</span>): dp[i][<span class="number">0</span>] = i
+    <span class="keyword">for</span> j <span class="keyword">in</span> <span class="builtin">range</span>(n + <span class="number">1</span>): dp[<span class="number">0</span>][j] = j
+    <span class="keyword">for</span> i <span class="keyword">in</span> <span class="builtin">range</span>(<span class="number">1</span>, m + <span class="number">1</span>):
+        <span class="keyword">for</span> j <span class="keyword">in</span> <span class="builtin">range</span>(<span class="number">1</span>, n + <span class="number">1</span>):
+            <span class="keyword">if</span> s1[i-<span class="number">1</span>] == s2[j-<span class="number">1</span>]:
+                dp[i][j] = dp[i-<span class="number">1</span>][j-<span class="number">1</span>]
+            <span class="keyword">else</span>:
+                dp[i][j] = <span class="number">1</span> + <span class="builtin">min</span>(
+                    dp[i-<span class="number">1</span>][j],      <span class="comment"># delete</span>
+                    dp[i][j-<span class="number">1</span>],      <span class="comment"># insert</span>
+                    dp[i-<span class="number">1</span>][j-<span class="number">1</span>]    <span class="comment"># replace</span>
+                )
+    <span class="keyword">return</span> dp[m][n]</code></pre>
+      <div class="complexity">
+        <div class="complexity-item"><div class="complexity-label">Time</div><div class="complexity-val">O(m &times; n)</div></div>
+        <div class="complexity-item"><div class="complexity-label">Space</div><div class="complexity-val">O(m &times; n)</div></div>
+      </div>
+      <div class="insight"><strong>Key:</strong> LCS: match = diagonal+1, no match = max(left, up). Edit distance: match = diagonal, no match = 1 + min(left, up, diagonal).</div>
+    </div></div>
+  </div>
+
+  <!-- LIS -->
+  <div class="topic-card" data-search="longest increasing subsequence lis patience sort binary search">
+    <div class="topic-header">
+      <span class="topic-title">Longest Increasing Subsequence</span>
+      <div><span class="badge badge-medium">Medium</span><span class="badge badge-pattern">LIS Pattern</span></div>
+    </div>
+    <div class="topic-subtitle">O(n&sup2;) DP or O(n log n) with binary search + patience sort.</div>
+    <div class="expand-hint">click to expand</div>
+    <div class="topic-expand"><div class="topic-expand-inner">
+      <pre><code><span class="comment"># O(n²) DP</span>
+<span class="keyword">def</span> <span class="func">lis</span>(<span class="param">nums</span>):
+    n = <span class="builtin">len</span>(nums)
+    dp = [<span class="number">1</span>] * n
+    <span class="keyword">for</span> i <span class="keyword">in</span> <span class="builtin">range</span>(<span class="number">1</span>, n):
+        <span class="keyword">for</span> j <span class="keyword">in</span> <span class="builtin">range</span>(i):
+            <span class="keyword">if</span> nums[j] < nums[i]:
+                dp[i] = <span class="builtin">max</span>(dp[i], dp[j] + <span class="number">1</span>)
+    <span class="keyword">return</span> <span class="builtin">max</span>(dp)
+
+<span class="comment"># O(n log n) with bisect</span>
+<span class="keyword">import</span> bisect
+<span class="keyword">def</span> <span class="func">lis_fast</span>(<span class="param">nums</span>):
+    tails = []
+    <span class="keyword">for</span> num <span class="keyword">in</span> nums:
+        pos = bisect.bisect_left(tails, num)
+        <span class="keyword">if</span> pos == <span class="builtin">len</span>(tails):
+            tails.append(num)
+        <span class="keyword">else</span>:
+            tails[pos] = num
+    <span class="keyword">return</span> <span class="builtin">len</span>(tails)</code></pre>
+      <div class="insight"><strong>Key:</strong> <code>tails</code> array maintains the smallest possible tail for each LIS length. <code>bisect_left</code> finds position to replace.</div>
+    </div></div>
+  </div>
+
+  <!-- Grid DP & House Robber -->
+  <div class="topic-card" data-search="grid dp unique paths minimum path sum house robber">
+    <div class="topic-header">
+      <span class="topic-title">Grid DP & House Robber</span>
+      <div><span class="badge badge-medium">Medium</span><span class="badge badge-pattern">Linear & Grid DP</span></div>
+    </div>
+    <div class="topic-subtitle">Grid: move right/down. House Robber: can't rob adjacent houses.</div>
+    <div class="expand-hint">click to expand</div>
+    <div class="topic-expand"><div class="topic-expand-inner">
+      <pre><code><span class="comment"># Unique Paths (m×n grid, only right or down)</span>
+<span class="keyword">def</span> <span class="func">unique_paths</span>(<span class="param">m</span>, <span class="param">n</span>):
+    dp = [[<span class="number">1</span>] * n <span class="keyword">for</span> _ <span class="keyword">in</span> <span class="builtin">range</span>(m)]
+    <span class="keyword">for</span> i <span class="keyword">in</span> <span class="builtin">range</span>(<span class="number">1</span>, m):
+        <span class="keyword">for</span> j <span class="keyword">in</span> <span class="builtin">range</span>(<span class="number">1</span>, n):
+            dp[i][j] = dp[i-<span class="number">1</span>][j] + dp[i][j-<span class="number">1</span>]
+    <span class="keyword">return</span> dp[m-<span class="number">1</span>][n-<span class="number">1</span>]
+
+<span class="comment"># Minimum Path Sum</span>
+<span class="keyword">def</span> <span class="func">min_path_sum</span>(<span class="param">grid</span>):
+    m, n = <span class="builtin">len</span>(grid), <span class="builtin">len</span>(grid[<span class="number">0</span>])
+    <span class="keyword">for</span> i <span class="keyword">in</span> <span class="builtin">range</span>(m):
+        <span class="keyword">for</span> j <span class="keyword">in</span> <span class="builtin">range</span>(n):
+            <span class="keyword">if</span> i == <span class="number">0</span> <span class="keyword">and</span> j == <span class="number">0</span>: <span class="keyword">continue</span>
+            <span class="keyword">elif</span> i == <span class="number">0</span>: grid[i][j] += grid[i][j-<span class="number">1</span>]
+            <span class="keyword">elif</span> j == <span class="number">0</span>: grid[i][j] += grid[i-<span class="number">1</span>][j]
+            <span class="keyword">else</span>: grid[i][j] += <span class="builtin">min</span>(grid[i-<span class="number">1</span>][j], grid[i][j-<span class="number">1</span>])
+    <span class="keyword">return</span> grid[m-<span class="number">1</span>][n-<span class="number">1</span>]
+
+<span class="comment"># House Robber (can't rob adjacent)</span>
+<span class="keyword">def</span> <span class="func">rob</span>(<span class="param">nums</span>):
+    <span class="keyword">if not</span> nums: <span class="keyword">return</span> <span class="number">0</span>
+    <span class="keyword">if</span> <span class="builtin">len</span>(nums) <= <span class="number">2</span>: <span class="keyword">return</span> <span class="builtin">max</span>(nums)
+    prev2 = nums[<span class="number">0</span>]
+    prev1 = <span class="builtin">max</span>(nums[<span class="number">0</span>], nums[<span class="number">1</span>])
+    <span class="keyword">for</span> i <span class="keyword">in</span> <span class="builtin">range</span>(<span class="number">2</span>, <span class="builtin">len</span>(nums)):
+        curr = <span class="builtin">max</span>(prev1, prev2 + nums[i])  <span class="comment"># skip or rob</span>
+        prev2 = prev1
+        prev1 = curr
+    <span class="keyword">return</span> prev1</code></pre>
+      <div class="insight"><strong>Key:</strong> Grid DP: <code>dp[i][j] = f(dp[i-1][j], dp[i][j-1])</code>. House Robber: <code>dp[i] = max(dp[i-1], dp[i-2] + nums[i])</code>.</div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ========== BACKTRACKING ========== -->
+<section class="section" id="backtracking">
+  <div class="section-divider"></div>
+  <div class="section-header">
+    <h2>Backtracking</h2>
+    <p>Generate all possibilities — permutations, combinations, subsets, N-Queens</p>
+  </div>
+
+  <!-- Backtracking Template -->
+  <div class="topic-card" data-search="backtracking template framework choose explore unchoose">
+    <div class="topic-header">
+      <span class="topic-title">Backtracking Framework</span>
+      <div><span class="badge badge-medium">Medium</span><span class="badge badge-pattern">Choose-Explore-Unchoose</span></div>
+    </div>
+    <div class="topic-subtitle">The universal template: choose → explore → unchoose. All backtracking follows this pattern.</div>
+    <div class="expand-hint">click to expand</div>
+    <div class="topic-expand"><div class="topic-expand-inner">
+      <div class="ascii-diagram">Template:
+                    []
+           /        |         \
+        [1]        [2]        [3]      ← choose
+       /   \        |
+    [1,2]  [1,3]  [2,3]               ← explore
+      |
+   [1,2,3]                            ← base case → add to result
+                                       ← unchoose (backtrack)</div>
+      <pre><code><span class="keyword">def</span> <span class="func">backtrack</span>(<span class="param">result</span>, <span class="param">current</span>, <span class="param">choices</span>, <span class="param">start</span>):
+    <span class="keyword">if</span> is_solution(current):         <span class="comment"># base case</span>
+        result.append(current[:])    <span class="comment"># add copy!</span>
+        <span class="keyword">return</span>
+
+    <span class="keyword">for</span> i <span class="keyword">in</span> <span class="builtin">range</span>(start, <span class="builtin">len</span>(choices)):
+        <span class="comment"># 1. Choose</span>
+        current.append(choices[i])
+        <span class="comment"># 2. Explore</span>
+        backtrack(result, current, choices, i + <span class="number">1</span>)  <span class="comment"># or i for reuse</span>
+        <span class="comment"># 3. Unchoose (backtrack)</span>
+        current.pop()</code></pre>
+      <div class="warn"><strong>Critical:</strong> Always append a COPY (<code>current[:]</code>), not the reference. Without <code>[:]</code>, all results point to the same empty list.</div>
+    </div></div>
+  </div>
+
+  <!-- Subsets, Permutations, Combinations -->
+  <div class="topic-card" data-search="subsets permutations combinations power set generate all">
+    <div class="topic-header">
+      <span class="topic-title">Subsets, Permutations, Combinations</span>
+      <div><span class="badge badge-medium">Medium</span><span class="badge badge-pattern">The Big 3</span></div>
+    </div>
+    <div class="topic-subtitle">Master these three — every backtracking problem is a variation.</div>
+    <div class="expand-hint">click to expand</div>
+    <div class="topic-expand"><div class="topic-expand-inner">
+      <pre><code><span class="comment"># SUBSETS — all possible subsets (power set)</span>
+<span class="comment"># [1,2,3] → [],[1],[2],[3],[1,2],[1,3],[2,3],[1,2,3]</span>
+<span class="keyword">def</span> <span class="func">subsets</span>(<span class="param">nums</span>):
+    result = []
+    <span class="keyword">def</span> <span class="func">backtrack</span>(<span class="param">start</span>, <span class="param">current</span>):
+        result.append(current[:])     <span class="comment"># add every state</span>
+        <span class="keyword">for</span> i <span class="keyword">in</span> <span class="builtin">range</span>(start, <span class="builtin">len</span>(nums)):
+            current.append(nums[i])
+            backtrack(i + <span class="number">1</span>, current)
+            current.pop()
+    backtrack(<span class="number">0</span>, [])
+    <span class="keyword">return</span> result
+
+<span class="comment"># PERMUTATIONS — all orderings</span>
+<span class="comment"># [1,2,3] → [1,2,3],[1,3,2],[2,1,3],[2,3,1],[3,1,2],[3,2,1]</span>
+<span class="keyword">def</span> <span class="func">permutations</span>(<span class="param">nums</span>):
+    result = []
+    <span class="keyword">def</span> <span class="func">backtrack</span>(<span class="param">current</span>, <span class="param">remaining</span>):
+        <span class="keyword">if not</span> remaining:
+            result.append(current[:])
+            <span class="keyword">return</span>
+        <span class="keyword">for</span> i <span class="keyword">in</span> <span class="builtin">range</span>(<span class="builtin">len</span>(remaining)):
+            current.append(remaining[i])
+            backtrack(current, remaining[:i] + remaining[i+<span class="number">1</span>:])
+            current.pop()
+    backtrack([], nums)
+    <span class="keyword">return</span> result
+
+<span class="comment"># COMBINATIONS — choose k from n</span>
+<span class="comment"># n=4, k=2 → [1,2],[1,3],[1,4],[2,3],[2,4],[3,4]</span>
+<span class="keyword">def</span> <span class="func">combinations</span>(<span class="param">n</span>, <span class="param">k</span>):
+    result = []
+    <span class="keyword">def</span> <span class="func">backtrack</span>(<span class="param">start</span>, <span class="param">current</span>):
+        <span class="keyword">if</span> <span class="builtin">len</span>(current) == k:
+            result.append(current[:])
+            <span class="keyword">return</span>
+        <span class="keyword">for</span> i <span class="keyword">in</span> <span class="builtin">range</span>(start, n + <span class="number">1</span>):
+            current.append(i)
+            backtrack(i + <span class="number">1</span>, current)
+            current.pop()
+    backtrack(<span class="number">1</span>, [])
+    <span class="keyword">return</span> result</code></pre>
+      <div style="overflow-x: auto;">
+        <table class="cmp-table">
+          <thead><tr><th>Pattern</th><th>Start next from</th><th>Base case</th><th>Output size</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Subsets</strong></td><td><code>i + 1</code></td><td>Add at every node</td><td>2&#8319;</td></tr>
+            <tr><td><strong>Permutations</strong></td><td>0 (use remaining)</td><td>remaining is empty</td><td>n!</td></tr>
+            <tr><td><strong>Combinations</strong></td><td><code>i + 1</code></td><td>len(current) == k</td><td>C(n,k)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- N-Queens & Word Search -->
+  <div class="topic-card" data-search="n queens word search sudoku constraint satisfaction board">
+    <div class="topic-header">
+      <span class="topic-title">N-Queens & Word Search</span>
+      <div><span class="badge badge-hard">Hard</span><span class="badge badge-pattern">Constraint Backtracking</span></div>
+    </div>
+    <div class="topic-subtitle">Place constraints, explore, and prune invalid paths early.</div>
+    <div class="expand-hint">click to expand</div>
+    <div class="topic-expand"><div class="topic-expand-inner">
+      <pre><code><span class="comment"># N-Queens</span>
+<span class="keyword">def</span> <span class="func">solve_n_queens</span>(<span class="param">n</span>):
+    result = []
+    cols = <span class="builtin">set</span>()
+    diag1 = <span class="builtin">set</span>()   <span class="comment"># row - col</span>
+    diag2 = <span class="builtin">set</span>()   <span class="comment"># row + col</span>
+
+    <span class="keyword">def</span> <span class="func">backtrack</span>(<span class="param">row</span>, <span class="param">board</span>):
+        <span class="keyword">if</span> row == n:
+            result.append([<span class="string">"."</span> * c + <span class="string">"Q"</span> + <span class="string">"."</span> * (n-c-<span class="number">1</span>) <span class="keyword">for</span> c <span class="keyword">in</span> board])
+            <span class="keyword">return</span>
+        <span class="keyword">for</span> col <span class="keyword">in</span> <span class="builtin">range</span>(n):
+            <span class="keyword">if</span> col <span class="keyword">in</span> cols <span class="keyword">or</span> row-col <span class="keyword">in</span> diag1 <span class="keyword">or</span> row+col <span class="keyword">in</span> diag2:
+                <span class="keyword">continue</span>         <span class="comment"># prune!</span>
+            cols.add(col); diag1.add(row-col); diag2.add(row+col)
+            backtrack(row + <span class="number">1</span>, board + [col])
+            cols.discard(col); diag1.discard(row-col); diag2.discard(row+col)
+
+    backtrack(<span class="number">0</span>, [])
+    <span class="keyword">return</span> result
+
+<span class="comment"># Word Search in Grid</span>
+<span class="keyword">def</span> <span class="func">exist</span>(<span class="param">board</span>, <span class="param">word</span>):
+    rows, cols = <span class="builtin">len</span>(board), <span class="builtin">len</span>(board[<span class="number">0</span>])
+    <span class="keyword">def</span> <span class="func">dfs</span>(<span class="param">r</span>, <span class="param">c</span>, <span class="param">idx</span>):
+        <span class="keyword">if</span> idx == <span class="builtin">len</span>(word): <span class="keyword">return</span> <span class="builtin">True</span>
+        <span class="keyword">if</span> r < <span class="number">0</span> <span class="keyword">or</span> r >= rows <span class="keyword">or</span> c < <span class="number">0</span> <span class="keyword">or</span> c >= cols: <span class="keyword">return</span> <span class="builtin">False</span>
+        <span class="keyword">if</span> board[r][c] != word[idx]: <span class="keyword">return</span> <span class="builtin">False</span>
+        temp = board[r][c]
+        board[r][c] = <span class="string">"#"</span>              <span class="comment"># mark visited</span>
+        found = (dfs(r+<span class="number">1</span>,c,idx+<span class="number">1</span>) <span class="keyword">or</span> dfs(r-<span class="number">1</span>,c,idx+<span class="number">1</span>) <span class="keyword">or</span>
+                 dfs(r,c+<span class="number">1</span>,idx+<span class="number">1</span>) <span class="keyword">or</span> dfs(r,c-<span class="number">1</span>,idx+<span class="number">1</span>))
+        board[r][c] = temp               <span class="comment"># unchoose!</span>
+        <span class="keyword">return</span> found
+    <span class="keyword">for</span> r <span class="keyword">in</span> <span class="builtin">range</span>(rows):
+        <span class="keyword">for</span> c <span class="keyword">in</span> <span class="builtin">range</span>(cols):
+            <span class="keyword">if</span> dfs(r, c, <span class="number">0</span>): <span class="keyword">return</span> <span class="builtin">True</span>
+    <span class="keyword">return</span> <span class="builtin">False</span></code></pre>
+      <div class="insight"><strong>Key:</strong> N-Queens uses sets for O(1) conflict checking. Word search marks visited with <code>"#"</code> and restores after (backtrack!).</div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ========== STACKS & QUEUES ========== -->
+<section class="section" id="stacks-queues">
+  <div class="section-divider"></div>
+  <div class="section-header">
+    <h2>Stacks & Queues</h2>
+    <p>Monotonic stack, min stack, and queue tricks</p>
+  </div>
+
+  <div class="topic-card" data-search="monotonic stack next greater element daily temperatures decreasing increasing">
+    <div class="topic-header">
+      <span class="topic-title">Monotonic Stack</span>
+      <div><span class="badge badge-medium">Medium</span><span class="badge badge-pattern">Next Greater/Smaller</span></div>
+    </div>
+    <div class="topic-subtitle">Stack that maintains increasing or decreasing order. Solves "next greater element" in O(n).</div>
+    <div class="expand-hint">click to expand</div>
+    <div class="topic-expand"><div class="topic-expand-inner">
+      <div class="ascii-diagram">Next Greater Element: [2, 1, 2, 4, 3]
+                        ↓  ↓  ↓  ↓  ↓
+                   →   [4, 2, 4, -1, -1]
+
+Stack (decreasing):
+Process 2: stack=[2]
+Process 1: 1<2, push → stack=[2,1]
+Process 2: 2>1, pop 1→answer[1]=2; 2=2, push → stack=[2,2]
+Process 4: 4>2, pop 2→answer[2]=4; 4>2, pop 2→answer[0]=4 → stack=[4]
+Process 3: 3<4, push → stack=[4,3]
+End: remaining get -1</div>
+      <pre><code><span class="comment"># Next Greater Element</span>
+<span class="keyword">def</span> <span class="func">next_greater</span>(<span class="param">nums</span>):
+    n = <span class="builtin">len</span>(nums)
+    result = [-<span class="number">1</span>] * n
+    stack = []  <span class="comment"># stores indices</span>
+    <span class="keyword">for</span> i <span class="keyword">in</span> <span class="builtin">range</span>(n):
+        <span class="keyword">while</span> stack <span class="keyword">and</span> nums[i] > nums[stack[-<span class="number">1</span>]]:
+            idx = stack.pop()
+            result[idx] = nums[i]
+        stack.append(i)
+    <span class="keyword">return</span> result
+
+<span class="comment"># Daily Temperatures (days until warmer)</span>
+<span class="keyword">def</span> <span class="func">daily_temperatures</span>(<span class="param">temps</span>):
+    n = <span class="builtin">len</span>(temps)
+    result = [<span class="number">0</span>] * n
+    stack = []
+    <span class="keyword">for</span> i <span class="keyword">in</span> <span class="builtin">range</span>(n):
+        <span class="keyword">while</span> stack <span class="keyword">and</span> temps[i] > temps[stack[-<span class="number">1</span>]]:
+            idx = stack.pop()
+            result[idx] = i - idx  <span class="comment"># days difference</span>
+        stack.append(i)
+    <span class="keyword">return</span> result</code></pre>
+      <div class="insight"><strong>Key:</strong> Store INDICES, not values. Each element pushed and popped at most once → O(n). Decreasing stack for next greater, increasing stack for next smaller.</div>
+    </div></div>
+  </div>
+
+  <div class="topic-card" data-search="min stack constant time minimum queue using stacks">
+    <div class="topic-header">
+      <span class="topic-title">Min Stack & Queue with Stacks</span>
+      <div><span class="badge badge-medium">Medium</span><span class="badge badge-pattern">Design</span></div>
+    </div>
+    <div class="topic-subtitle">MinStack: O(1) getMin. Queue using two stacks: amortized O(1) dequeue.</div>
+    <div class="expand-hint">click to expand</div>
+    <div class="topic-expand"><div class="topic-expand-inner">
+      <div class="side-grid">
+        <div>
+          <div class="sub-heading">Min Stack</div>
+          <pre><code><span class="keyword">class</span> <span class="func">MinStack</span>:
+    <span class="keyword">def</span> <span class="func">__init__</span>(<span class="param">self</span>):
+        self.stack = []
+        self.min_stack = []
+
+    <span class="keyword">def</span> <span class="func">push</span>(<span class="param">self</span>, <span class="param">val</span>):
+        self.stack.append(val)
+        <span class="keyword">if not</span> self.min_stack <span class="keyword">or</span> val <= self.min_stack[-<span class="number">1</span>]:
+            self.min_stack.append(val)
+
+    <span class="keyword">def</span> <span class="func">pop</span>(<span class="param">self</span>):
+        val = self.stack.pop()
+        <span class="keyword">if</span> val == self.min_stack[-<span class="number">1</span>]:
+            self.min_stack.pop()
+
+    <span class="keyword">def</span> <span class="func">get_min</span>(<span class="param">self</span>):
+        <span class="keyword">return</span> self.min_stack[-<span class="number">1</span>]</code></pre>
+        </div>
+        <div>
+          <div class="sub-heading">Queue Using 2 Stacks</div>
+          <pre><code><span class="keyword">class</span> <span class="func">MyQueue</span>:
+    <span class="keyword">def</span> <span class="func">__init__</span>(<span class="param">self</span>):
+        self.push_stack = []
+        self.pop_stack = []
+
+    <span class="keyword">def</span> <span class="func">enqueue</span>(<span class="param">self</span>, <span class="param">val</span>):
+        self.push_stack.append(val)
+
+    <span class="keyword">def</span> <span class="func">dequeue</span>(<span class="param">self</span>):
+        <span class="keyword">if not</span> self.pop_stack:
+            <span class="keyword">while</span> self.push_stack:
+                self.pop_stack.append(
+                    self.push_stack.pop())
+        <span class="keyword">return</span> self.pop_stack.pop()
+
+    <span class="keyword">def</span> <span class="func">peek</span>(<span class="param">self</span>):
+        <span class="keyword">if not</span> self.pop_stack:
+            <span class="keyword">while</span> self.push_stack:
+                self.pop_stack.append(
+                    self.push_stack.pop())
+        <span class="keyword">return</span> self.pop_stack[-<span class="number">1</span>]</code></pre>
+        </div>
+      </div>
+      <div class="insight"><strong>Key:</strong> MinStack uses auxiliary stack tracking current minimum. Queue uses lazy transfer — only move to pop_stack when empty.</div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ========== TRIES ========== -->
+<section class="section" id="tries">
+  <div class="section-divider"></div>
+  <div class="section-header">
+    <h2>Tries (Prefix Trees)</h2>
+    <p>Efficient string prefix operations — autocomplete, spell check, word search</p>
+  </div>
+
+  <div class="topic-card" data-search="trie prefix tree insert search starts with autocomplete">
+    <div class="topic-header">
+      <span class="topic-title">Trie Implementation</span>
+      <div><span class="badge badge-medium">Medium</span><span class="badge badge-pattern">Prefix Search</span></div>
+    </div>
+    <div class="topic-subtitle">Tree where each node is a character. Shared prefixes share paths.</div>
+    <div class="expand-hint">click to expand</div>
+    <div class="topic-expand"><div class="topic-expand-inner">
+      <div class="ascii-diagram">Words: "app", "apple", "api", "bat"
+
+          root
+         /    \
+        a      b
+        |      |
+        p      a
+       / \     |
+      p   i*   t*
+      |
+      l
+      |
+      e*
+
+  * = end of word</div>
+      <pre><code><span class="keyword">class</span> <span class="func">TrieNode</span>:
+    <span class="keyword">def</span> <span class="func">__init__</span>(<span class="param">self</span>):
+        self.children = {}
+        self.is_end = <span class="builtin">False</span>
+
+<span class="keyword">class</span> <span class="func">Trie</span>:
+    <span class="keyword">def</span> <span class="func">__init__</span>(<span class="param">self</span>):
+        self.root = TrieNode()
+
+    <span class="keyword">def</span> <span class="func">insert</span>(<span class="param">self</span>, <span class="param">word</span>):
+        node = self.root
+        <span class="keyword">for</span> char <span class="keyword">in</span> word:
+            <span class="keyword">if</span> char <span class="keyword">not in</span> node.children:
+                node.children[char] = TrieNode()
+            node = node.children[char]
+        node.is_end = <span class="builtin">True</span>
+
+    <span class="keyword">def</span> <span class="func">search</span>(<span class="param">self</span>, <span class="param">word</span>):
+        node = self._find(word)
+        <span class="keyword">return</span> node <span class="keyword">is not</span> <span class="builtin">None</span> <span class="keyword">and</span> node.is_end
+
+    <span class="keyword">def</span> <span class="func">starts_with</span>(<span class="param">self</span>, <span class="param">prefix</span>):
+        <span class="keyword">return</span> self._find(prefix) <span class="keyword">is not</span> <span class="builtin">None</span>
+
+    <span class="keyword">def</span> <span class="func">_find</span>(<span class="param">self</span>, <span class="param">prefix</span>):
+        node = self.root
+        <span class="keyword">for</span> char <span class="keyword">in</span> prefix:
+            <span class="keyword">if</span> char <span class="keyword">not in</span> node.children:
+                <span class="keyword">return</span> <span class="builtin">None</span>
+            node = node.children[char]
+        <span class="keyword">return</span> node
+
+    <span class="comment"># Autocomplete: find all words with prefix</span>
+    <span class="keyword">def</span> <span class="func">autocomplete</span>(<span class="param">self</span>, <span class="param">prefix</span>):
+        node = self._find(prefix)
+        <span class="keyword">if not</span> node: <span class="keyword">return</span> []
+        results = []
+        <span class="keyword">def</span> <span class="func">dfs</span>(<span class="param">node</span>, <span class="param">path</span>):
+            <span class="keyword">if</span> node.is_end:
+                results.append(prefix + path)
+            <span class="keyword">for</span> char, child <span class="keyword">in</span> node.children.items():
+                dfs(child, path + char)
+        dfs(node, <span class="string">""</span>)
+        <span class="keyword">return</span> results</code></pre>
+      <div class="complexity">
+        <div class="complexity-item"><div class="complexity-label">Insert/Search</div><div class="complexity-val">O(word length)</div></div>
+        <div class="complexity-item"><div class="complexity-label">Space</div><div class="complexity-val">O(total chars)</div></div>
+      </div>
+      <div class="insight"><strong>Key:</strong> Trie beats hash set for prefix queries. Use <code>dict</code> for children (flexible) or <code>[None]*26</code> for lowercase-only (faster). <code>is_end</code> marks complete words.</div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ========== GREEDY ========== -->
+<section class="section" id="greedy">
+  <div class="section-divider"></div>
+  <div class="section-header">
+    <h2>Greedy Algorithms</h2>
+    <p>Make the locally optimal choice at each step — sometimes that's globally optimal</p>
+  </div>
+
+  <div class="topic-card" data-search="greedy interval scheduling merge intervals jump game activity selection">
+    <div class="topic-header">
+      <span class="topic-title">Interval Problems & Jump Game</span>
+      <div><span class="badge badge-medium">Medium</span><span class="badge badge-pattern">Sort + Greedy</span></div>
+    </div>
+    <div class="topic-subtitle">Merge intervals, non-overlapping intervals, meeting rooms, jump game.</div>
+    <div class="expand-hint">click to expand</div>
+    <div class="topic-expand"><div class="topic-expand-inner">
+      <pre><code><span class="comment"># Merge Intervals</span>
+<span class="keyword">def</span> <span class="func">merge_intervals</span>(<span class="param">intervals</span>):
+    intervals.sort()
+    merged = [intervals[<span class="number">0</span>]]
+    <span class="keyword">for</span> start, end <span class="keyword">in</span> intervals[<span class="number">1</span>:]:
+        <span class="keyword">if</span> start <= merged[-<span class="number">1</span>][<span class="number">1</span>]:       <span class="comment"># overlapping</span>
+            merged[-<span class="number">1</span>][<span class="number">1</span>] = <span class="builtin">max</span>(merged[-<span class="number">1</span>][<span class="number">1</span>], end)
+        <span class="keyword">else</span>:
+            merged.append([start, end])
+    <span class="keyword">return</span> merged
+
+<span class="comment"># Non-Overlapping Intervals (min removals)</span>
+<span class="keyword">def</span> <span class="func">erase_overlap</span>(<span class="param">intervals</span>):
+    intervals.sort(key=<span class="keyword">lambda</span> x: x[<span class="number">1</span>])  <span class="comment"># sort by END</span>
+    count = <span class="number">0</span>
+    prev_end = <span class="builtin">float</span>(<span class="string">'-inf'</span>)
+    <span class="keyword">for</span> start, end <span class="keyword">in</span> intervals:
+        <span class="keyword">if</span> start >= prev_end:
+            prev_end = end            <span class="comment"># keep this interval</span>
+        <span class="keyword">else</span>:
+            count += <span class="number">1</span>                <span class="comment"># remove (overlap)</span>
+    <span class="keyword">return</span> count
+
+<span class="comment"># Meeting Rooms II (min rooms needed)</span>
+<span class="keyword">import</span> heapq
+<span class="keyword">def</span> <span class="func">min_meeting_rooms</span>(<span class="param">intervals</span>):
+    intervals.sort()
+    heap = []   <span class="comment"># tracks end times of active meetings</span>
+    <span class="keyword">for</span> start, end <span class="keyword">in</span> intervals:
+        <span class="keyword">if</span> heap <span class="keyword">and</span> heap[<span class="number">0</span>] <= start:
+            heapq.heappop(heap)       <span class="comment"># reuse room</span>
+        heapq.heappush(heap, end)
+    <span class="keyword">return</span> <span class="builtin">len</span>(heap)
+
+<span class="comment"># Jump Game (can reach end?)</span>
+<span class="keyword">def</span> <span class="func">can_jump</span>(<span class="param">nums</span>):
+    max_reach = <span class="number">0</span>
+    <span class="keyword">for</span> i, jump <span class="keyword">in</span> <span class="builtin">enumerate</span>(nums):
+        <span class="keyword">if</span> i > max_reach: <span class="keyword">return</span> <span class="builtin">False</span>
+        max_reach = <span class="builtin">max</span>(max_reach, i + jump)
+    <span class="keyword">return</span> <span class="builtin">True</span></code></pre>
+      <div class="insight"><strong>Key:</strong> Merge → sort by start. Non-overlap → sort by END (greedy: pick earliest finish). Meeting rooms → min-heap of end times.</div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ========== SLIDING WINDOW ========== -->
+<section class="section" id="sliding-window">
+  <div class="section-divider"></div>
+  <div class="section-header">
+    <h2>Sliding Window & Two Pointers</h2>
+    <p>Fixed window, variable window, and two-pointer patterns</p>
+  </div>
+
+  <div class="topic-card" data-search="sliding window fixed variable size maximum sum minimum substring">
+    <div class="topic-header">
+      <span class="topic-title">Sliding Window Patterns</span>
+      <div><span class="badge badge-medium">Medium</span><span class="badge badge-pattern">Window Technique</span></div>
+    </div>
+    <div class="topic-subtitle">Fixed window: move both ends together. Variable window: expand right, shrink left.</div>
+    <div class="expand-hint">click to expand</div>
+    <div class="topic-expand"><div class="topic-expand-inner">
+      <div class="ascii-diagram">Fixed Window (k=3):        Variable Window:
+[1, 3, 2, 6, -1, 4]       [a, b, c, a, b, c, b, b]
+[---]  sum=6               Find shortest substring with all chars
+ [---] sum=11              ← shrink left when condition met
+  [---] sum=7              → expand right until condition met</div>
+      <pre><code><span class="comment"># FIXED window: max sum of k elements</span>
+<span class="keyword">def</span> <span class="func">max_sum_k</span>(<span class="param">arr</span>, <span class="param">k</span>):
+    window_sum = <span class="builtin">sum</span>(arr[:k])
+    max_sum = window_sum
+    <span class="keyword">for</span> i <span class="keyword">in</span> <span class="builtin">range</span>(k, <span class="builtin">len</span>(arr)):
+        window_sum += arr[i] - arr[i - k]  <span class="comment"># slide: add right, remove left</span>
+        max_sum = <span class="builtin">max</span>(max_sum, window_sum)
+    <span class="keyword">return</span> max_sum
+
+<span class="comment"># VARIABLE window: min length subarray with sum >= target</span>
+<span class="keyword">def</span> <span class="func">min_subarray_len</span>(<span class="param">target</span>, <span class="param">nums</span>):
+    left = <span class="number">0</span>
+    curr_sum = <span class="number">0</span>
+    min_len = <span class="builtin">float</span>(<span class="string">'inf'</span>)
+    <span class="keyword">for</span> right <span class="keyword">in</span> <span class="builtin">range</span>(<span class="builtin">len</span>(nums)):
+        curr_sum += nums[right]          <span class="comment"># expand</span>
+        <span class="keyword">while</span> curr_sum >= target:
+            min_len = <span class="builtin">min</span>(min_len, right - left + <span class="number">1</span>)
+            curr_sum -= nums[left]       <span class="comment"># shrink</span>
+            left += <span class="number">1</span>
+    <span class="keyword">return</span> min_len <span class="keyword">if</span> min_len != <span class="builtin">float</span>(<span class="string">'inf'</span>) <span class="keyword">else</span> <span class="number">0</span>
+
+<span class="comment"># Minimum Window Substring (all chars of t in s)</span>
+<span class="keyword">from</span> collections <span class="keyword">import</span> Counter
+<span class="keyword">def</span> <span class="func">min_window</span>(<span class="param">s</span>, <span class="param">t</span>):
+    need = Counter(t)
+    missing = <span class="builtin">len</span>(t)
+    left = start = <span class="number">0</span>
+    min_len = <span class="builtin">float</span>(<span class="string">'inf'</span>)
+    <span class="keyword">for</span> right, char <span class="keyword">in</span> <span class="builtin">enumerate</span>(s):
+        <span class="keyword">if</span> need[char] > <span class="number">0</span>:
+            missing -= <span class="number">1</span>
+        need[char] -= <span class="number">1</span>
+        <span class="keyword">while</span> missing == <span class="number">0</span>:              <span class="comment"># all chars found</span>
+            <span class="keyword">if</span> right - left + <span class="number">1</span> < min_len:
+                min_len = right - left + <span class="number">1</span>
+                start = left
+            need[s[left]] += <span class="number">1</span>
+            <span class="keyword">if</span> need[s[left]] > <span class="number">0</span>:
+                missing += <span class="number">1</span>
+            left += <span class="number">1</span>
+    <span class="keyword">return</span> s[start:start + min_len] <span class="keyword">if</span> min_len != <span class="builtin">float</span>(<span class="string">'inf'</span>) <span class="keyword">else</span> <span class="string">""</span></code></pre>
+      <div class="insight"><strong>Key:</strong> Fixed window: O(n), slide by adding right and removing left. Variable window: expand right first, shrink left while valid. Window size = <code>right - left + 1</code>.</div>
+    </div></div>
+  </div>
+
+  <div class="topic-card" data-search="two pointers three sum container most water remove duplicates sorted">
+    <div class="topic-header">
+      <span class="topic-title">Two Pointers Patterns</span>
+      <div><span class="badge badge-medium">Medium</span><span class="badge badge-pattern">Opposites & Same Direction</span></div>
+    </div>
+    <div class="topic-subtitle">Opposite ends (sorted array), same direction (fast/slow), and 3Sum.</div>
+    <div class="expand-hint">click to expand</div>
+    <div class="topic-expand"><div class="topic-expand-inner">
+      <pre><code><span class="comment"># 3Sum — find all triplets that sum to 0</span>
+<span class="keyword">def</span> <span class="func">three_sum</span>(<span class="param">nums</span>):
+    nums.sort()
+    result = []
+    <span class="keyword">for</span> i <span class="keyword">in</span> <span class="builtin">range</span>(<span class="builtin">len</span>(nums) - <span class="number">2</span>):
+        <span class="keyword">if</span> i > <span class="number">0</span> <span class="keyword">and</span> nums[i] == nums[i-<span class="number">1</span>]: <span class="keyword">continue</span>  <span class="comment"># skip dups</span>
+        left, right = i + <span class="number">1</span>, <span class="builtin">len</span>(nums) - <span class="number">1</span>
+        <span class="keyword">while</span> left < right:
+            total = nums[i] + nums[left] + nums[right]
+            <span class="keyword">if</span> total == <span class="number">0</span>:
+                result.append([nums[i], nums[left], nums[right]])
+                <span class="keyword">while</span> left < right <span class="keyword">and</span> nums[left] == nums[left+<span class="number">1</span>]: left += <span class="number">1</span>
+                <span class="keyword">while</span> left < right <span class="keyword">and</span> nums[right] == nums[right-<span class="number">1</span>]: right -= <span class="number">1</span>
+                left += <span class="number">1</span>; right -= <span class="number">1</span>
+            <span class="keyword">elif</span> total < <span class="number">0</span>: left += <span class="number">1</span>
+            <span class="keyword">else</span>: right -= <span class="number">1</span>
+    <span class="keyword">return</span> result
+
+<span class="comment"># Container With Most Water</span>
+<span class="keyword">def</span> <span class="func">max_area</span>(<span class="param">height</span>):
+    left, right = <span class="number">0</span>, <span class="builtin">len</span>(height) - <span class="number">1</span>
+    max_water = <span class="number">0</span>
+    <span class="keyword">while</span> left < right:
+        area = <span class="builtin">min</span>(height[left], height[right]) * (right - left)
+        max_water = <span class="builtin">max</span>(max_water, area)
+        <span class="keyword">if</span> height[left] < height[right]:
+            left += <span class="number">1</span>
+        <span class="keyword">else</span>:
+            right -= <span class="number">1</span>
+    <span class="keyword">return</span> max_water
+
+<span class="comment"># Remove Duplicates in-place (sorted)</span>
+<span class="keyword">def</span> <span class="func">remove_dups</span>(<span class="param">nums</span>):
+    <span class="keyword">if not</span> nums: <span class="keyword">return</span> <span class="number">0</span>
+    slow = <span class="number">0</span>
+    <span class="keyword">for</span> fast <span class="keyword">in</span> <span class="builtin">range</span>(<span class="number">1</span>, <span class="builtin">len</span>(nums)):
+        <span class="keyword">if</span> nums[fast] != nums[slow]:
+            slow += <span class="number">1</span>
+            nums[slow] = nums[fast]
+    <span class="keyword">return</span> slow + <span class="number">1</span></code></pre>
+      <div class="insight"><strong>Key:</strong> 3Sum = sort + fix one + two pointers. Skip duplicates! Container = move the shorter side inward. Remove dups = slow/fast pointers.</div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ========== BIT MANIPULATION ========== -->
+<section class="section" id="bits">
+  <div class="section-divider"></div>
+  <div class="section-header">
+    <h2>Bit Manipulation</h2>
+    <p>XOR tricks, single number, power of 2 — fast and elegant</p>
+  </div>
+
+  <div class="topic-card" data-search="bit manipulation xor and or shift single number power of 2 count bits">
+    <div class="topic-header">
+      <span class="topic-title">Bit Operations & Tricks</span>
+      <div><span class="badge badge-medium">Medium</span><span class="badge badge-pattern">XOR / AND / Shift</span></div>
+    </div>
+    <div class="topic-subtitle">Essential bit operations and the most common interview problems.</div>
+    <div class="expand-hint">click to expand</div>
+    <div class="topic-expand"><div class="topic-expand-inner">
+      <div style="overflow-x: auto;">
+        <table class="cmp-table">
+          <thead><tr><th>Operation</th><th>Syntax</th><th>Example</th><th>Use Case</th></tr></thead>
+          <tbody>
+            <tr><td>AND</td><td><code>a & b</code></td><td><code>1010 & 1100 = 1000</code></td><td>Check if bit is set</td></tr>
+            <tr><td>OR</td><td><code>a | b</code></td><td><code>1010 | 1100 = 1110</code></td><td>Set a bit</td></tr>
+            <tr><td>XOR</td><td><code>a ^ b</code></td><td><code>1010 ^ 1100 = 0110</code></td><td>Toggle / find unique</td></tr>
+            <tr><td>NOT</td><td><code>~a</code></td><td><code>~1010 = 0101</code></td><td>Flip all bits</td></tr>
+            <tr><td>Left shift</td><td><code>a &lt;&lt; n</code></td><td><code>1 &lt;&lt; 3 = 8</code></td><td>Multiply by 2&#8319;</td></tr>
+            <tr><td>Right shift</td><td><code>a >> n</code></td><td><code>8 >> 2 = 2</code></td><td>Divide by 2&#8319;</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <pre><code><span class="comment"># Single Number (every element appears twice except one)</span>
+<span class="keyword">def</span> <span class="func">single_number</span>(<span class="param">nums</span>):
+    result = <span class="number">0</span>
+    <span class="keyword">for</span> num <span class="keyword">in</span> nums:
+        result ^= num      <span class="comment"># XOR: a ^ a = 0, a ^ 0 = a</span>
+    <span class="keyword">return</span> result
+
+<span class="comment"># Power of 2</span>
+<span class="keyword">def</span> <span class="func">is_power_of_2</span>(<span class="param">n</span>):
+    <span class="keyword">return</span> n > <span class="number">0</span> <span class="keyword">and</span> (n & (n - <span class="number">1</span>)) == <span class="number">0</span>
+    <span class="comment"># 8 = 1000, 7 = 0111 → 1000 & 0111 = 0000 → True!</span>
+
+<span class="comment"># Count set bits (number of 1s)</span>
+<span class="keyword">def</span> <span class="func">count_bits</span>(<span class="param">n</span>):
+    count = <span class="number">0</span>
+    <span class="keyword">while</span> n:
+        count += n & <span class="number">1</span>    <span class="comment"># check last bit</span>
+        n >>= <span class="number">1</span>           <span class="comment"># shift right</span>
+    <span class="keyword">return</span> count
+    <span class="comment"># Or: bin(n).count('1')</span>
+
+<span class="comment"># Missing Number (0 to n, one missing)</span>
+<span class="keyword">def</span> <span class="func">missing_number</span>(<span class="param">nums</span>):
+    result = <span class="builtin">len</span>(nums)
+    <span class="keyword">for</span> i, num <span class="keyword">in</span> <span class="builtin">enumerate</span>(nums):
+        result ^= i ^ num  <span class="comment"># XOR index with value</span>
+    <span class="keyword">return</span> result
+
+<span class="comment"># Reverse Bits</span>
+<span class="keyword">def</span> <span class="func">reverse_bits</span>(<span class="param">n</span>):
+    result = <span class="number">0</span>
+    <span class="keyword">for</span> _ <span class="keyword">in</span> <span class="builtin">range</span>(<span class="number">32</span>):
+        result = (result &lt;&lt; <span class="number">1</span>) | (n & <span class="number">1</span>)
+        n >>= <span class="number">1</span>
+    <span class="keyword">return</span> result</code></pre>
+      <div class="insight"><strong>Key:</strong> XOR is the star of bit manipulation. <code>a ^ a = 0</code> (cancels). <code>a ^ 0 = a</code> (identity). <code>n & (n-1)</code> removes lowest set bit.</div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ========== STRINGS ========== -->
+<section class="section" id="strings">
+  <div class="section-divider"></div>
+  <div class="section-header">
+    <h2>String Algorithms</h2>
+    <p>Palindromes, pattern matching, and common string manipulation patterns</p>
+  </div>
+
+  <div class="topic-card" data-search="palindrome string check expand center longest palindromic substring">
+    <div class="topic-header">
+      <span class="topic-title">Palindrome Patterns</span>
+      <div><span class="badge badge-medium">Medium</span><span class="badge badge-pattern">Expand from Center</span></div>
+    </div>
+    <div class="topic-subtitle">Check palindrome, longest palindromic substring, valid palindrome with removals.</div>
+    <div class="expand-hint">click to expand</div>
+    <div class="topic-expand"><div class="topic-expand-inner">
+      <pre><code><span class="comment"># Check if palindrome</span>
+<span class="keyword">def</span> <span class="func">is_palindrome</span>(<span class="param">s</span>):
+    <span class="keyword">return</span> s == s[::-<span class="number">1</span>]
+
+<span class="comment"># Valid Palindrome (ignore non-alphanumeric)</span>
+<span class="keyword">def</span> <span class="func">is_valid_palindrome</span>(<span class="param">s</span>):
+    cleaned = [c.lower() <span class="keyword">for</span> c <span class="keyword">in</span> s <span class="keyword">if</span> c.isalnum()]
+    <span class="keyword">return</span> cleaned == cleaned[::-<span class="number">1</span>]
+
+<span class="comment"># Longest Palindromic Substring — expand from center</span>
+<span class="keyword">def</span> <span class="func">longest_palindrome</span>(<span class="param">s</span>):
+    <span class="keyword">def</span> <span class="func">expand</span>(<span class="param">l</span>, <span class="param">r</span>):
+        <span class="keyword">while</span> l >= <span class="number">0</span> <span class="keyword">and</span> r < <span class="builtin">len</span>(s) <span class="keyword">and</span> s[l] == s[r]:
+            l -= <span class="number">1</span>; r += <span class="number">1</span>
+        <span class="keyword">return</span> s[l+<span class="number">1</span>:r]
+
+    result = <span class="string">""</span>
+    <span class="keyword">for</span> i <span class="keyword">in</span> <span class="builtin">range</span>(<span class="builtin">len</span>(s)):
+        <span class="comment"># Odd length: "aba"</span>
+        odd = expand(i, i)
+        <span class="comment"># Even length: "abba"</span>
+        even = expand(i, i + <span class="number">1</span>)
+        result = <span class="builtin">max</span>(result, odd, even, key=<span class="builtin">len</span>)
+    <span class="keyword">return</span> result
+
+<span class="comment"># Count Palindromic Substrings</span>
+<span class="keyword">def</span> <span class="func">count_palindromes</span>(<span class="param">s</span>):
+    count = <span class="number">0</span>
+    <span class="keyword">for</span> i <span class="keyword">in</span> <span class="builtin">range</span>(<span class="builtin">len</span>(s)):
+        <span class="keyword">for</span> l, r <span class="keyword">in</span> [(i,i), (i,i+<span class="number">1</span>)]:  <span class="comment"># odd & even</span>
+            <span class="keyword">while</span> l >= <span class="number">0</span> <span class="keyword">and</span> r < <span class="builtin">len</span>(s) <span class="keyword">and</span> s[l] == s[r]:
+                count += <span class="number">1</span>
+                l -= <span class="number">1</span>; r += <span class="number">1</span>
+    <span class="keyword">return</span> count</code></pre>
+      <div class="complexity">
+        <div class="complexity-item"><div class="complexity-label">Expand from Center</div><div class="complexity-val">O(n&sup2;)</div></div>
+        <div class="complexity-item"><div class="complexity-label">Space</div><div class="complexity-val">O(1)</div></div>
+      </div>
+      <div class="insight"><strong>Key:</strong> Expand from each center (2n-1 centers: n odd + n-1 even). Much simpler than DP approach for interviews.</div>
+    </div></div>
+  </div>
+
+  <div class="topic-card" data-search="string manipulation reverse words encode decode atoi integer string conversion">
+    <div class="topic-header">
+      <span class="topic-title">Common String Problems</span>
+      <div><span class="badge badge-medium">Medium</span><span class="badge badge-pattern">Manipulation</span></div>
+    </div>
+    <div class="topic-subtitle">Reverse words, string to integer, encode/decode, longest common prefix.</div>
+    <div class="expand-hint">click to expand</div>
+    <div class="topic-expand"><div class="topic-expand-inner">
+      <pre><code><span class="comment"># Reverse Words in String</span>
+<span class="keyword">def</span> <span class="func">reverse_words</span>(<span class="param">s</span>):
+    <span class="keyword">return</span> <span class="string">" "</span>.join(s.split()[::-<span class="number">1</span>])
+
+<span class="comment"># String to Integer (atoi)</span>
+<span class="keyword">def</span> <span class="func">my_atoi</span>(<span class="param">s</span>):
+    s = s.strip()
+    <span class="keyword">if not</span> s: <span class="keyword">return</span> <span class="number">0</span>
+    sign = -<span class="number">1</span> <span class="keyword">if</span> s[<span class="number">0</span>] == <span class="string">'-'</span> <span class="keyword">else</span> <span class="number">1</span>
+    start = <span class="number">1</span> <span class="keyword">if</span> s[<span class="number">0</span>] <span class="keyword">in</span> <span class="string">'+-'</span> <span class="keyword">else</span> <span class="number">0</span>
+    result = <span class="number">0</span>
+    <span class="keyword">for</span> i <span class="keyword">in</span> <span class="builtin">range</span>(start, <span class="builtin">len</span>(s)):
+        <span class="keyword">if not</span> s[i].isdigit(): <span class="keyword">break</span>
+        result = result * <span class="number">10</span> + <span class="builtin">int</span>(s[i])
+    result *= sign
+    <span class="keyword">return</span> <span class="builtin">max</span>(-<span class="number">2</span>**<span class="number">31</span>, <span class="builtin">min</span>(<span class="number">2</span>**<span class="number">31</span> - <span class="number">1</span>, result))
+
+<span class="comment"># Longest Common Prefix</span>
+<span class="keyword">def</span> <span class="func">longest_prefix</span>(<span class="param">strs</span>):
+    <span class="keyword">if not</span> strs: <span class="keyword">return</span> <span class="string">""</span>
+    <span class="keyword">for</span> i, chars <span class="keyword">in</span> <span class="builtin">enumerate</span>(<span class="builtin">zip</span>(*strs)):
+        <span class="keyword">if</span> <span class="builtin">len</span>(<span class="builtin">set</span>(chars)) > <span class="number">1</span>:
+            <span class="keyword">return</span> strs[<span class="number">0</span>][:i]
+    <span class="keyword">return</span> <span class="builtin">min</span>(strs)
+
+<span class="comment"># Check if string is rotation of another</span>
+<span class="keyword">def</span> <span class="func">is_rotation</span>(<span class="param">s1</span>, <span class="param">s2</span>):
+    <span class="keyword">return</span> <span class="builtin">len</span>(s1) == <span class="builtin">len</span>(s2) <span class="keyword">and</span> s2 <span class="keyword">in</span> s1 + s1
+
+<span class="comment"># Encode/Decode Strings</span>
+<span class="keyword">def</span> <span class="func">encode</span>(<span class="param">strs</span>):
+    <span class="keyword">return</span> <span class="string">""</span>.join(f<span class="string">"{len(s)}#{s}"</span> <span class="keyword">for</span> s <span class="keyword">in</span> strs)
+
+<span class="keyword">def</span> <span class="func">decode</span>(<span class="param">s</span>):
+    result, i = [], <span class="number">0</span>
+    <span class="keyword">while</span> i < <span class="builtin">len</span>(s):
+        j = s.index(<span class="string">'#'</span>, i)
+        length = <span class="builtin">int</span>(s[i:j])
+        result.append(s[j+<span class="number">1</span>:j+<span class="number">1</span>+length])
+        i = j + <span class="number">1</span> + length
+    <span class="keyword">return</span> result</code></pre>
+      <div class="insight"><strong>Key:</strong> <code>s.split()</code> handles multiple spaces. <code>zip(*strs)</code> transposes to compare char by char. Rotation check: <code>s2 in s1+s1</code> is elegant O(n).</div>
+    </div></div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer style="text-align: center; padding: 40px 20px; color: var(--text-muted); font-size: 0.8rem; border-top: 1px solid var(--border);">
+  <div style="display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-bottom: 12px;">
+    <a href="index.html" style="color: var(--accent); text-decoration: none; font-weight: 600;">← Coding Interview Prep</a>
+    <a href="data-structures.html" style="color: var(--purple); text-decoration: none; font-weight: 600;">← DS & Algorithms</a>
+  </div>
+  <p>Quick Reference — Built for rapid interview prep</p>
+</footer>
+
+<button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+  document.querySelectorAll('.topic-card').forEach(card => {
+    card.addEventListener('click', e => { if (e.target.tagName !== 'A') card.classList.toggle('expanded'); });
+  });
+  window.addEventListener('scroll', () => {
+    document.getElementById('scrollTop').classList.toggle('visible', window.scrollY > 400);
+  });
+  document.querySelectorAll('.nav-links a[href^="#"]').forEach(link => {
+    link.addEventListener('click', e => { e.preventDefault(); const t = document.querySelector(link.getAttribute('href')); if (t) t.scrollIntoView({behavior:'smooth',block:'start'}); });
+  });
+  const sections = document.querySelectorAll('.section[id]');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => { if (window.scrollY >= s.offsetTop - 100) current = s.getAttribute('id'); });
+    document.querySelectorAll('.nav-links a[href^="#"]').forEach(l => { l.classList.toggle('active', l.getAttribute('href') === '#' + current); });
+  });
+</script>
+</body>
+</html>

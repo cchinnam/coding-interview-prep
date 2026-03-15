@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coding Interview Quick Reference</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0a0a14;
+      --bg-secondary: #12121f;
+      --bg-card: #16162a;
+      --bg-code: #1a1a2e;
+      --text-primary: #e2e8f0;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #6366f1;
+      --purple: #8b5cf6;
+      --green: #10b981;
+      --orange: #f59e0b;
+      --red: #ef4444;
+      --blue: #3b82f6;
+      --cyan: #06b6d4;
+      --pink: #ec4899;
+      --border: #1e293b;
+      --border-accent: rgba(99, 102, 241, 0.3);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Navigation */
+    .navbar {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      background: rgba(10, 10, 20, 0.95);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      z-index: 1000;
+      padding: 0 20px;
+    }
+    .nav-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+    }
+    .nav-logo {
+      font-size: 1.2rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--accent), var(--purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .nav-links {
+      display: flex;
+      gap: 6px;
+      list-style: none;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 6px 10px;
+      border-radius: 6px;
+      transition: all 0.2s;
+    }
+    .nav-links a:hover, .nav-links a.active {
+      color: var(--accent);
+      background: rgba(99, 102, 241, 0.1);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 100px 20px 40px;
+      text-align: center;
+      background: radial-gradient(ellipse at center top, rgba(99, 102, 241, 0.08), transparent 60%);
+    }
+    .hero h1 {
+      font-size: 2.8rem;
+      font-weight: 900;
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, #fff, var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      color: var(--text-secondary);
+      font-size: 1.1rem;
+      max-width: 600px;
+      margin: 0 auto 20px;
+    }
+    .hero-stats {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      flex-wrap: wrap;
+    }
+    .stat {
+      text-align: center;
+    }
+    .stat-num {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* Sections */
+    .section {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 40px 20px;
+    }
+    .section-header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .section-header h2 {
+      font-size: 1.8rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .section-header p {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+    .section-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border-accent), transparent);
+      margin: 20px 0;
+    }
+
+    /* Pattern Badges */
+    .pattern-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 100px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      margin: 2px;
+    }
+    .badge-easy { background: rgba(16, 185, 129, 0.15); color: var(--green); }
+    .badge-medium { background: rgba(245, 158, 11, 0.15); color: var(--orange); }
+    .badge-hard { background: rgba(239, 68, 68, 0.15); color: var(--red); }
+    .badge-pattern { background: rgba(99, 102, 241, 0.12); color: var(--accent); }
+    .badge-ai { background: rgba(139, 92, 246, 0.15); color: var(--purple); }
+
+    /* Problem Cards */
+    .problems-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+      gap: 16px;
+    }
+    .problem-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+    .problem-card:hover {
+      border-color: var(--border-accent);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(99, 102, 241, 0.1);
+    }
+    .card-header {
+      padding: 16px 20px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .card-num {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: rgba(99, 102, 241, 0.1);
+      padding: 3px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      flex: 1;
+    }
+    .card-badges {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .card-approach {
+      padding: 0 20px 12px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+    .card-approach strong { color: var(--green); }
+
+    /* Expandable Content */
+    .card-expand {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease;
+    }
+    .problem-card.expanded .card-expand {
+      max-height: 3000px;
+    }
+    .card-expand-inner {
+      padding: 0 20px 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Code blocks */
+    pre {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      margin: 10px 0;
+      font-size: 0.8rem;
+      line-height: 1.6;
+    }
+    code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+    }
+    .keyword { color: #c792ea; }
+    .func { color: #82aaff; }
+    .string { color: #c3e88d; }
+    .comment { color: #546e7a; }
+    .number { color: #f78c6c; }
+    .builtin { color: #ffcb6b; }
+    .param { color: #f07178; }
+
+    /* Complexity Box */
+    .complexity {
+      display: flex;
+      gap: 16px;
+      margin: 10px 0;
+      flex-wrap: wrap;
+    }
+    .complexity-item {
+      background: rgba(99, 102, 241, 0.08);
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      border-radius: 8px;
+      padding: 8px 14px;
+      flex: 1;
+      min-width: 140px;
+    }
+    .complexity-label {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .complexity-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--green);
+    }
+
+    /* Key Insight */
+    .insight {
+      background: rgba(16, 185, 129, 0.06);
+      border-left: 3px solid var(--green);
+      border-radius: 0 8px 8px 0;
+      padding: 10px 14px;
+      margin: 10px 0;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+    .insight strong { color: var(--green); }
+
+    /* Pattern Table */
+    .pattern-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      font-size: 0.82rem;
+    }
+    .pattern-table th {
+      background: var(--bg-code);
+      color: var(--accent);
+      text-align: left;
+      padding: 10px 14px;
+      font-weight: 600;
+      border-bottom: 2px solid var(--border-accent);
+    }
+    .pattern-table td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+    .pattern-table tr:hover td {
+      background: rgba(99, 102, 241, 0.04);
+    }
+    .pattern-table code {
+      background: var(--bg-code);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+    }
+
+    /* Python Reference Grid */
+    .ref-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 16px;
+    }
+    .ref-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .ref-card h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .ref-card h3 .icon { font-size: 1.2rem; }
+    .ref-card ul {
+      list-style: none;
+      padding: 0;
+    }
+    .ref-card li {
+      padding: 4px 0;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      border-bottom: 1px solid rgba(30, 41, 59, 0.5);
+    }
+    .ref-card li:last-child { border-bottom: none; }
+    .ref-card li code {
+      background: var(--bg-code);
+      padding: 1px 5px;
+      border-radius: 3px;
+      color: var(--cyan);
+    }
+
+    /* AI Section */
+    .ai-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+      gap: 16px;
+    }
+    .ai-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      transition: all 0.3s;
+    }
+    .ai-card:hover {
+      border-color: rgba(139, 92, 246, 0.3);
+    }
+    .ai-card h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .ai-card .desc {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+    }
+    .ai-card .key-concept {
+      background: rgba(139, 92, 246, 0.06);
+      border-left: 3px solid var(--purple);
+      padding: 8px 12px;
+      border-radius: 0 6px 6px 0;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-top: 8px;
+    }
+
+    /* Cheat Sheet */
+    .cheat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .cheat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+    }
+    .cheat-card h4 {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .cheat-card p, .cheat-card li {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+    .cheat-card ul {
+      list-style: none;
+      padding: 0;
+    }
+    .cheat-card li {
+      padding: 3px 0;
+    }
+    .cheat-card li::before {
+      content: "→ ";
+      color: var(--accent);
+    }
+
+    /* Expand indicator */
+    .expand-hint {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-align: right;
+      padding: 0 20px 10px;
+      transition: all 0.2s;
+    }
+    .problem-card.expanded .expand-hint { display: none; }
+
+    /* Search */
+    .search-bar {
+      max-width: 500px;
+      margin: 0 auto 30px;
+      position: relative;
+    }
+    .search-bar input {
+      width: 100%;
+      padding: 12px 20px 12px 44px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text-primary);
+      font-size: 0.9rem;
+      font-family: 'Inter', sans-serif;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .search-bar input:focus {
+      border-color: var(--accent);
+    }
+    .search-bar::before {
+      content: "🔍";
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1rem;
+    }
+
+    /* Scroll to top */
+    .scroll-top {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      width: 44px;
+      height: 44px;
+      background: var(--accent);
+      border: none;
+      border-radius: 50%;
+      color: #fff;
+      font-size: 1.2rem;
+      cursor: pointer;
+      opacity: 0;
+      transition: all 0.3s;
+      z-index: 100;
+    }
+    .scroll-top.visible { opacity: 1; }
+    .scroll-top:hover { transform: translateY(-3px); }
+
+    /* Mobile */
+    @media (max-width: 768px) {
+      .hero h1 { font-size: 1.8rem; }
+      .problems-grid, .ref-grid, .ai-grid, .cheat-grid {
+        grid-template-columns: 1fr;
+      }
+      .nav-links { display: none; }
+      .complexity { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <div class="nav-logo">Coding Interview Prep</div>
+      <ul class="nav-links">
+        <li><a href="#problems">Problems</a></li>
+        <li><a href="#patterns">Patterns</a></li>
+        <li><a href="#python">Python</a></li>
+        <li><a href="#ai-agents">AI Agents</a></li>
+        <li><a href="#cheatsheet">Cheat Sheet</a></li>
+        <li><a href="data-structures.html" style="color: var(--purple);">DS Basics →</a></li>
+        <li><a href="dsa-advanced.html" style="color: var(--pink);">Advanced DSA →</a></li>
+        <li><a href="design-patterns.html" style="color: #14b8a6;">Design Patterns →</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <h1>Coding Interview Quick Reference</h1>
+    <p>15 must-know problems, Python essentials, AI agent patterns — everything you need in one page.</p>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-num">15</div><div class="stat-label">Problems</div></div>
+      <div class="stat"><div class="stat-num">8</div><div class="stat-label">Patterns</div></div>
+      <div class="stat"><div class="stat-num">6</div><div class="stat-label">AI Agents</div></div>
+      <div class="stat"><div class="stat-num">10+</div><div class="stat-label">Python Tips</div></div>
+    </div>
+    <div style="display: flex; justify-content: center; gap: 12px; margin-top: 20px; flex-wrap: wrap;">
+      <a href="data-structures.html" style="display: inline-block; padding: 12px 28px; background: linear-gradient(135deg, var(--accent), var(--purple)); color: #fff; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 0.95rem; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 15px rgba(99,102,241,0.4)'" onmouseout="this.style.transform=''; this.style.boxShadow=''">DS & Algorithms →</a>
+      <a href="dsa-advanced.html" style="display: inline-block; padding: 12px 28px; background: linear-gradient(135deg, var(--pink, #ec4899), var(--purple)); color: #fff; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 0.95rem; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 15px rgba(236,72,153,0.4)'" onmouseout="this.style.transform=''; this.style.boxShadow=''">Advanced DSA →</a>
+      <a href="design-patterns.html" style="display: inline-block; padding: 12px 28px; background: linear-gradient(135deg, #14b8a6, #06b6d4); color: #fff; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 0.95rem; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 15px rgba(20,184,166,0.4)'" onmouseout="this.style.transform=''; this.style.boxShadow=''">Design Patterns →</a>
+    </div>
+  </section>
+
+  <!-- Search -->
+  <div class="section" style="padding-bottom: 0;">
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="Search problems, patterns, concepts..." oninput="filterCards(this.value)">
+    </div>
+  </div>
+
+  <!-- ===== PROBLEMS ===== -->
+  <section class="section" id="problems">
+    <div class="section-header">
+      <h2>15 Must-Know Problems</h2>
+      <p>Click any card to reveal the solution, complexity, and key insights</p>
+    </div>
+
+    <div class="problems-grid" id="problemsGrid">
+
+      <!-- 1. Two Sum -->
+      <div class="problem-card" data-search="two sum hash map dictionary complement lookup">
+        <div class="card-header">
+          <span class="card-num">#1</span>
+          <span class="card-title">Two Sum</span>
+          <div class="card-badges">
+            <span class="pattern-badge badge-easy">Easy</span>
+            <span class="pattern-badge badge-pattern">Hash Map</span>
+          </div>
+        </div>
+        <div class="card-approach"><strong>Approach:</strong> Use dictionary to store seen numbers. For each num, check if complement (target - num) exists.</div>
+        <div class="expand-hint">click to expand</div>
+        <div class="card-expand"><div class="card-expand-inner">
+          <pre><code><span class="keyword">def</span> <span class="func">two_sum</span>(<span class="param">nums</span>, <span class="param">target</span>):
+    seen = {}
+    <span class="keyword">for</span> i, num <span class="keyword">in</span> <span class="builtin">enumerate</span>(nums):
+        complement = target - num
+        <span class="keyword">if</span> complement <span class="keyword">in</span> seen:
+            <span class="keyword">return</span> [seen[complement], i]
+        seen[num] = i
+    <span class="keyword">return</span> []</code></pre>
+          <div class="complexity">
+            <div class="complexity-item"><div class="complexity-label">Time</div><div class="complexity-val">O(n)</div></div>
+            <div class="complexity-item"><div class="complexity-label">Space</div><div class="complexity-val">O(n)</div></div>
+          </div>
+          <div class="insight"><strong>Key:</strong> Dictionary lookup is O(1). Single pass with complement = target - num.</div>
+        </div></div>
+      </div>
+
+      <!-- 2. Valid Anagram -->
+      <div class="problem-card" data-search="valid anagram frequency count character">
+        <div class="card-header">
+          <span class="card-num">#2</span>
+          <span class="card-title">Valid Anagram</span>
+          <div class="card-badges">
+            <span class="pattern-badge badge-easy">Easy</span>
+            <span class="pattern-badge badge-pattern">Frequency Count</span>
+          </div>
+        </div>
+        <div class="card-approach"><strong>Approach:</strong> Count chars in first string (+1), subtract for second (-1). If any count goes negative, not anagram.</div>
+        <div class="expand-hint">click to expand</div>
+        <div class="card-expand"><div class="card-expand-inner">
+          <pre><code><span class="keyword">def</span> <span class="func">is_anagram</span>(<span class="param">s</span>, <span class="param">t</span>):
+    <span class="keyword">if</span> <span class="builtin">len</span>(s) != <span class="builtin">len</span>(t):
+        <span class="keyword">return</span> <span class="builtin">False</span>
+    count = {}
+    <span class="keyword">for</span> c <span class="keyword">in</span> s:
+        count[c] = count.get(c, <span class="number">0</span>) + <span class="number">1</span>
+    <span class="keyword">for</span> c <span class="keyword">in</span> t:
+        count[c] = count.get(c, <span class="number">0</span>) - <span class="number">1</span>
+        <span class="keyword">if</span> count[c] &lt; <span class="number">0</span>:
+            <span class="keyword">return</span> <span class="builtin">False</span>
+    <span class="keyword">return</span> <span class="builtin">True</span></code></pre>
+          <div class="complexity">
+            <div class="complexity-item"><div class="complexity-label">Time</div><div class="complexity-val">O(n)</div></div>
+            <div class="complexity-item"><div class="complexity-label">Space</div><div class="complexity-val">O(1)</div></div>
+          </div>
+          <div class="insight"><strong>Key:</strong> Use <code>.get(key, default)</code> to avoid KeyError. Space is O(1) since at most 26 letters.</div>
+        </div></div>
+      </div>
+
+      <!-- 3. Group Anagrams -->
+      <div class="problem-card" data-search="group anagrams sorted key hash map grouping">
+        <div class="card-header">
+          <span class="card-num">#3</span>
+          <span class="card-title">Group Anagrams</span>
+          <div class="card-badges">
+            <span class="pattern-badge badge-medium">Medium</span>
+            <span class="pattern-badge badge-pattern">Hash Map</span>
+          </div>
+        </div>
+        <div class="card-approach"><strong>Approach:</strong> Sort each word's characters as key. All anagrams share the same sorted key. Group by key.</div>
+        <div class="expand-hint">click to expand</div>
+        <div class="card-expand"><div class="card-expand-inner">
+          <pre><code><span class="keyword">def</span> <span class="func">group_anagrams</span>(<span class="param">strs</span>):
+    groups = {}
+    <span class="keyword">for</span> word <span class="keyword">in</span> strs:
+        key = <span class="string">""</span>.join(<span class="builtin">sorted</span>(word))
+        <span class="keyword">if</span> key <span class="keyword">in</span> groups:
+            groups[key].append(word)
+        <span class="keyword">else</span>:
+            groups[key] = [word]
+    <span class="keyword">return</span> <span class="builtin">list</span>(groups.values())</code></pre>
+          <div class="complexity">
+            <div class="complexity-item"><div class="complexity-label">Time</div><div class="complexity-val">O(n &times; k log k)</div></div>
+            <div class="complexity-item"><div class="complexity-label">Space</div><div class="complexity-val">O(n &times; k)</div></div>
+          </div>
+          <div class="insight"><strong>Key:</strong> Sorting characters creates identical key for all anagrams. n = words, k = avg word length.</div>
+        </div></div>
+      </div>
+
+      <!-- 4. Two Sum II (Sorted) -->
+      <div class="problem-card" data-search="two sum sorted two pointers left right">
+        <div class="card-header">
+          <span class="card-num">#4</span>
+          <span class="card-title">Two Sum II (Sorted Array)</span>
+          <div class="card-badges">
+            <span class="pattern-badge badge-medium">Medium</span>
+            <span class="pattern-badge badge-pattern">Two Pointers</span>
+          </div>
+        </div>
+        <div class="card-approach"><strong>Approach:</strong> Pointers at start and end. Sum too small → move left right. Too large → move right left. Return 1-indexed.</div>
+        <div class="expand-hint">click to expand</div>
+        <div class="card-expand"><div class="card-expand-inner">
+          <pre><code><span class="keyword">def</span> <span class="func">two_sum_sorted</span>(<span class="param">numbers</span>, <span class="param">target</span>):
+    left = <span class="number">0</span>
+    right = <span class="builtin">len</span>(numbers) - <span class="number">1</span>
+    <span class="keyword">while</span> left &lt; right:
+        current_sum = numbers[left] + numbers[right]
+        <span class="keyword">if</span> current_sum == target:
+            <span class="keyword">return</span> [left + <span class="number">1</span>, right + <span class="number">1</span>]
+        <span class="keyword">elif</span> current_sum &lt; target:
+            left += <span class="number">1</span>
+        <span class="keyword">else</span>:
+            right -= <span class="number">1</span>
+    <span class="keyword">return</span> []</code></pre>
+          <div class="complexity">
+            <div class="complexity-item"><div class="complexity-label">Time</div><div class="complexity-val">O(n)</div></div>
+            <div class="complexity-item"><div class="complexity-label">Space</div><div class="complexity-val">O(1)</div></div>
+          </div>
+          <div class="insight"><strong>Key:</strong> Sorted array enables two-pointer approach. O(1) space vs O(n) for hash map. Return 1-indexed!</div>
+        </div></div>
+      </div>
+
+      <!-- 5. Best Time to Buy and Sell Stock -->
+      <div class="problem-card" data-search="best time buy sell stock greedy minimum profit">
+        <div class="card-header">
+          <span class="card-num">#5</span>
+          <span class="card-title">Best Time to Buy & Sell Stock</span>
+          <div class="card-badges">
+            <span class="pattern-badge badge-easy">Easy</span>
+            <span class="pattern-badge badge-pattern">Greedy</span>
+          </div>
+        </div>
+        <div class="card-approach"><strong>Approach:</strong> Track minimum price seen so far. At each day, calculate profit if sold today. Track max profit.</div>
+        <div class="expand-hint">click to expand</div>
+        <div class="card-expand"><div class="card-expand-inner">
+          <pre><code><span class="keyword">def</span> <span class="func">max_profit</span>(<span class="param">prices</span>):
+    min_price = <span class="builtin">float</span>(<span class="string">'inf'</span>)
+    max_profit = <span class="number">0</span>
+    <span class="keyword">for</span> price <span class="keyword">in</span> prices:
+        min_price = <span class="builtin">min</span>(min_price, price)
+        profit = price - min_price
+        max_profit = <span class="builtin">max</span>(max_profit, profit)
+    <span class="keyword">return</span> max_profit</code></pre>
+          <div class="complexity">
+            <div class="complexity-item"><div class="complexity-label">Time</div><div class="complexity-val">O(n)</div></div>
+            <div class="complexity-item"><div class="complexity-label">Space</div><div class="complexity-val">O(1)</div></div>
+          </div>
+          <div class="insight"><strong>Key:</strong> Single pass. Track best minimum, calculate profit at each point. <code>float('inf')</code> for initial min.</div>
+        </div></div>
+      </div>
+
+      <!-- 6. Valid Parentheses -->
+      <div class="problem-card" data-search="valid parentheses stack brackets matching">
+        <div class="card-header">
+          <span class="card-num">#6</span>
+          <span class="card-title">Valid Parentheses</span>
+          <div class="card-badges">
+            <span class="pattern-badge badge-easy">Easy</span>
+            <span class="pattern-badge badge-pattern">Stack</span>
+          </div>
+        </div>
+        <div class="card-approach"><strong>Approach:</strong> Stack for opening brackets. On closing bracket, pop and check match. Stack must be empty at end.</div>
+        <div class="expand-hint">click to expand</div>
+        <div class="card-expand"><div class="card-expand-inner">
+          <pre><code><span class="keyword">def</span> <span class="func">is_valid</span>(<span class="param">s</span>):
+    matching = {<span class="string">')'</span>: <span class="string">'('</span>, <span class="string">'}'</span>: <span class="string">'{'</span>, <span class="string">']'</span>: <span class="string">'['</span>}
+    stack = []
+    <span class="keyword">for</span> char <span class="keyword">in</span> s:
+        <span class="keyword">if</span> char <span class="keyword">in</span> matching:
+            <span class="keyword">if</span> <span class="builtin">len</span>(stack) == <span class="number">0</span> <span class="keyword">or</span> stack[-<span class="number">1</span>] != matching[char]:
+                <span class="keyword">return</span> <span class="builtin">False</span>
+            stack.pop()
+        <span class="keyword">else</span>:
+            stack.append(char)
+    <span class="keyword">return</span> <span class="builtin">len</span>(stack) == <span class="number">0</span></code></pre>
+          <div class="complexity">
+            <div class="complexity-item"><div class="complexity-label">Time</div><div class="complexity-val">O(n)</div></div>
+            <div class="complexity-item"><div class="complexity-label">Space</div><div class="complexity-val">O(n)</div></div>
+          </div>
+          <div class="insight"><strong>Key:</strong> <code>stack[-1]</code> accesses top. Dict maps closing→opening. Stack must be empty at end.</div>
+        </div></div>
+      </div>
+
+      <!-- 7. Binary Search -->
+      <div class="problem-card" data-search="binary search sorted array mid left right log">
+        <div class="card-header">
+          <span class="card-num">#7</span>
+          <span class="card-title">Binary Search</span>
+          <div class="card-badges">
+            <span class="pattern-badge badge-easy">Easy</span>
+            <span class="pattern-badge badge-pattern">Binary Search</span>
+          </div>
+        </div>
+        <div class="card-approach"><strong>Approach:</strong> Eliminate half of search space each step. Use <code>mid = (left + right) // 2</code>. Floor division important.</div>
+        <div class="expand-hint">click to expand</div>
+        <div class="card-expand"><div class="card-expand-inner">
+          <pre><code><span class="keyword">def</span> <span class="func">binary_search</span>(<span class="param">nums</span>, <span class="param">target</span>):
+    left = <span class="number">0</span>
+    right = <span class="builtin">len</span>(nums) - <span class="number">1</span>
+    <span class="keyword">while</span> left &lt;= right:
+        mid = (left + right) // <span class="number">2</span>
+        <span class="keyword">if</span> nums[mid] == target:
+            <span class="keyword">return</span> mid
+        <span class="keyword">elif</span> nums[mid] &lt; target:
+            left = mid + <span class="number">1</span>
+        <span class="keyword">else</span>:
+            right = mid - <span class="number">1</span>
+    <span class="keyword">return</span> -<span class="number">1</span></code></pre>
+          <div class="complexity">
+            <div class="complexity-item"><div class="complexity-label">Time</div><div class="complexity-val">O(log n)</div></div>
+            <div class="complexity-item"><div class="complexity-label">Space</div><div class="complexity-val">O(1)</div></div>
+          </div>
+          <div class="insight"><strong>Key:</strong> Array MUST be sorted. Use <code>//</code> for floor division. <code>left &lt;= right</code> (not just &lt;).</div>
+        </div></div>
+      </div>
+
+      <!-- 8. Climbing Stairs -->
+      <div class="problem-card" data-search="climbing stairs dynamic programming fibonacci dp">
+        <div class="card-header">
+          <span class="card-num">#8</span>
+          <span class="card-title">Climbing Stairs</span>
+          <div class="card-badges">
+            <span class="pattern-badge badge-easy">Easy</span>
+            <span class="pattern-badge badge-pattern">Dynamic Programming</span>
+          </div>
+        </div>
+        <div class="card-approach"><strong>Approach:</strong> ways(n) = ways(n-1) + ways(n-2). Fibonacci pattern — track only last two values.</div>
+        <div class="expand-hint">click to expand</div>
+        <div class="card-expand"><div class="card-expand-inner">
+          <pre><code><span class="keyword">def</span> <span class="func">climb_stairs</span>(<span class="param">n</span>):
+    <span class="keyword">if</span> n &lt;= <span class="number">2</span>:
+        <span class="keyword">return</span> n
+    prev2 = <span class="number">1</span>    <span class="comment"># ways to reach step 1</span>
+    prev1 = <span class="number">2</span>    <span class="comment"># ways to reach step 2</span>
+    <span class="keyword">for</span> i <span class="keyword">in</span> <span class="builtin">range</span>(<span class="number">3</span>, n + <span class="number">1</span>):
+        current = prev1 + prev2
+        prev2 = prev1
+        prev1 = current
+    <span class="keyword">return</span> prev1</code></pre>
+          <div class="complexity">
+            <div class="complexity-item"><div class="complexity-label">Time</div><div class="complexity-val">O(n)</div></div>
+            <div class="complexity-item"><div class="complexity-label">Space</div><div class="complexity-val">O(1)</div></div>
+          </div>
+          <div class="insight"><strong>Key:</strong> Fibonacci pattern. Rolling variables instead of array. Base: n=1→1, n=2→2.</div>
+        </div></div>
+      </div>
+
+      <!-- 9. Contains Duplicate -->
+      <div class="problem-card" data-search="contains duplicate hash set existence check">
+        <div class="card-header">
+          <span class="card-num">#9</span>
+          <span class="card-title">Contains Duplicate</span>
+          <div class="card-badges">
+            <span class="pattern-badge badge-easy">Easy</span>
+            <span class="pattern-badge badge-pattern">Hash Set</span>
+          </div>
+        </div>
+        <div class="card-approach"><strong>Approach:</strong> Loop through array. If number already in set → duplicate. Otherwise add to set.</div>
+        <div class="expand-hint">click to expand</div>
+        <div class="card-expand"><div class="card-expand-inner">
+          <pre><code><span class="keyword">def</span> <span class="func">contains_duplicate</span>(<span class="param">nums</span>):
+    seen = <span class="builtin">set</span>()
+    <span class="keyword">for</span> num <span class="keyword">in</span> nums:
+        <span class="keyword">if</span> num <span class="keyword">in</span> seen:
+            <span class="keyword">return</span> <span class="builtin">True</span>
+        seen.add(num)
+    <span class="keyword">return</span> <span class="builtin">False</span></code></pre>
+          <div class="complexity">
+            <div class="complexity-item"><div class="complexity-label">Time</div><div class="complexity-val">O(n)</div></div>
+            <div class="complexity-item"><div class="complexity-label">Space</div><div class="complexity-val">O(n)</div></div>
+          </div>
+          <div class="insight"><strong>Key:</strong> Set has O(1) lookup. Return immediately on first duplicate. Set stores keys only (no values).</div>
+        </div></div>
+      </div>
+
+      <!-- 10. Maximum Subarray -->
+      <div class="problem-card" data-search="maximum subarray kadane algorithm greedy dp">
+        <div class="card-header">
+          <span class="card-num">#10</span>
+          <span class="card-title">Maximum Subarray</span>
+          <div class="card-badges">
+            <span class="pattern-badge badge-medium">Medium</span>
+            <span class="pattern-badge badge-pattern">Kadane's</span>
+          </div>
+        </div>
+        <div class="card-approach"><strong>Approach:</strong> At each position: extend previous sum or start fresh? If previous sum is negative, start fresh.</div>
+        <div class="expand-hint">click to expand</div>
+        <div class="card-expand"><div class="card-expand-inner">
+          <pre><code><span class="keyword">def</span> <span class="func">max_subarray</span>(<span class="param">nums</span>):
+    current_sum = nums[<span class="number">0</span>]
+    max_sum = nums[<span class="number">0</span>]
+    <span class="keyword">for</span> num <span class="keyword">in</span> nums[<span class="number">1</span>:]:
+        current_sum = <span class="builtin">max</span>(num, current_sum + num)
+        max_sum = <span class="builtin">max</span>(max_sum, current_sum)
+    <span class="keyword">return</span> max_sum</code></pre>
+          <div class="complexity">
+            <div class="complexity-item"><div class="complexity-label">Time</div><div class="complexity-val">O(n)</div></div>
+            <div class="complexity-item"><div class="complexity-label">Space</div><div class="complexity-val">O(1)</div></div>
+          </div>
+          <div class="insight"><strong>Key:</strong> Kadane's algorithm. Decision: extend or restart. <code>max(num, current_sum + num)</code> is the core.</div>
+        </div></div>
+      </div>
+
+      <!-- 11. Longest Substring Without Repeating -->
+      <div class="problem-card" data-search="longest substring without repeating sliding window set">
+        <div class="card-header">
+          <span class="card-num">#11</span>
+          <span class="card-title">Longest Substring Without Repeating</span>
+          <div class="card-badges">
+            <span class="pattern-badge badge-medium">Medium</span>
+            <span class="pattern-badge badge-pattern">Sliding Window</span>
+          </div>
+        </div>
+        <div class="card-approach"><strong>Approach:</strong> Expand right pointer adding to set. On duplicate, shrink from left. Track max window size.</div>
+        <div class="expand-hint">click to expand</div>
+        <div class="card-expand"><div class="card-expand-inner">
+          <pre><code><span class="keyword">def</span> <span class="func">length_of_longest_substring</span>(<span class="param">s</span>):
+    char_set = <span class="builtin">set</span>()
+    left = <span class="number">0</span>
+    max_len = <span class="number">0</span>
+    <span class="keyword">for</span> right <span class="keyword">in</span> <span class="builtin">range</span>(<span class="builtin">len</span>(s)):
+        <span class="keyword">while</span> s[right] <span class="keyword">in</span> char_set:
+            char_set.discard(s[left])
+            left += <span class="number">1</span>
+        char_set.add(s[right])
+        max_len = <span class="builtin">max</span>(max_len, right - left + <span class="number">1</span>)
+    <span class="keyword">return</span> max_len</code></pre>
+          <div class="complexity">
+            <div class="complexity-item"><div class="complexity-label">Time</div><div class="complexity-val">O(n)</div></div>
+            <div class="complexity-item"><div class="complexity-label">Space</div><div class="complexity-val">O(min(n, 26))</div></div>
+          </div>
+          <div class="insight"><strong>Key:</strong> Sliding window. Window size = <code>right - left + 1</code>. <code>set.discard()</code> won't error if missing.</div>
+        </div></div>
+      </div>
+
+      <!-- 12. Reverse Linked List -->
+      <div class="problem-card" data-search="reverse linked list pointers prev current next">
+        <div class="card-header">
+          <span class="card-num">#12</span>
+          <span class="card-title">Reverse Linked List</span>
+          <div class="card-badges">
+            <span class="pattern-badge badge-easy">Easy</span>
+            <span class="pattern-badge badge-pattern">Linked List</span>
+          </div>
+        </div>
+        <div class="card-approach"><strong>Approach:</strong> Three pointers (prev, current, next_node). Reverse .next at each node. Move all forward.</div>
+        <div class="expand-hint">click to expand</div>
+        <div class="card-expand"><div class="card-expand-inner">
+          <pre><code><span class="keyword">def</span> <span class="func">reverse_list</span>(<span class="param">head</span>):
+    prev = <span class="builtin">None</span>
+    current = head
+    <span class="keyword">while</span> current:
+        next_node = current.next   <span class="comment"># save next</span>
+        current.next = prev        <span class="comment"># reverse link</span>
+        prev = current             <span class="comment"># advance prev</span>
+        current = next_node        <span class="comment"># advance current</span>
+    <span class="keyword">return</span> prev</code></pre>
+          <div class="complexity">
+            <div class="complexity-item"><div class="complexity-label">Time</div><div class="complexity-val">O(n)</div></div>
+            <div class="complexity-item"><div class="complexity-label">Space</div><div class="complexity-val">O(1)</div></div>
+          </div>
+          <div class="insight"><strong>Key:</strong> Save next_node BEFORE reversing. Return <code>prev</code> (new head), not current (which is None).</div>
+        </div></div>
+      </div>
+
+      <!-- 13. Merge Two Sorted Lists -->
+      <div class="problem-card" data-search="merge two sorted lists linked list dummy node">
+        <div class="card-header">
+          <span class="card-num">#13</span>
+          <span class="card-title">Merge Two Sorted Lists</span>
+          <div class="card-badges">
+            <span class="pattern-badge badge-easy">Easy</span>
+            <span class="pattern-badge badge-pattern">Linked List</span>
+          </div>
+        </div>
+        <div class="card-approach"><strong>Approach:</strong> Dummy node trick. Compare heads, attach smaller. At end, attach remaining list.</div>
+        <div class="expand-hint">click to expand</div>
+        <div class="card-expand"><div class="card-expand-inner">
+          <pre><code><span class="keyword">def</span> <span class="func">merge_two_lists</span>(<span class="param">list1</span>, <span class="param">list2</span>):
+    dummy = ListNode(<span class="number">0</span>)
+    current = dummy
+    <span class="keyword">while</span> list1 <span class="keyword">and</span> list2:
+        <span class="keyword">if</span> list1.val &lt;= list2.val:
+            current.next = list1
+            list1 = list1.next
+        <span class="keyword">else</span>:
+            current.next = list2
+            list2 = list2.next
+        current = current.next
+    current.next = list1 <span class="keyword">or</span> list2
+    <span class="keyword">return</span> dummy.next</code></pre>
+          <div class="complexity">
+            <div class="complexity-item"><div class="complexity-label">Time</div><div class="complexity-val">O(n + m)</div></div>
+            <div class="complexity-item"><div class="complexity-label">Space</div><div class="complexity-val">O(1)</div></div>
+          </div>
+          <div class="insight"><strong>Key:</strong> Dummy node avoids edge cases. <code>list1 or list2</code> picks whichever is not None. Return <code>dummy.next</code>.</div>
+        </div></div>
+      </div>
+
+      <!-- 14. Number of Islands -->
+      <div class="problem-card" data-search="number of islands grid dfs bfs recursion connected components">
+        <div class="card-header">
+          <span class="card-num">#14</span>
+          <span class="card-title">Number of Islands</span>
+          <div class="card-badges">
+            <span class="pattern-badge badge-medium">Medium</span>
+            <span class="pattern-badge badge-pattern">DFS / BFS</span>
+          </div>
+        </div>
+        <div class="card-approach"><strong>Approach:</strong> Scan every cell. When '1' found, count as island and DFS to sink all connected '1's to '0'.</div>
+        <div class="expand-hint">click to expand</div>
+        <div class="card-expand"><div class="card-expand-inner">
+          <pre><code><span class="keyword">def</span> <span class="func">dfs</span>(<span class="param">grid</span>, <span class="param">r</span>, <span class="param">c</span>):
+    <span class="keyword">if</span> r &lt; <span class="number">0</span> <span class="keyword">or</span> r &gt;= <span class="builtin">len</span>(grid) <span class="keyword">or</span> \
+       c &lt; <span class="number">0</span> <span class="keyword">or</span> c &gt;= <span class="builtin">len</span>(grid[<span class="number">0</span>]) <span class="keyword">or</span> \
+       grid[r][c] == <span class="string">'0'</span>:
+        <span class="keyword">return</span>
+    grid[r][c] = <span class="string">'0'</span>         <span class="comment"># mark visited</span>
+    dfs(grid, r-<span class="number">1</span>, c)       <span class="comment"># up</span>
+    dfs(grid, r+<span class="number">1</span>, c)       <span class="comment"># down</span>
+    dfs(grid, r, c-<span class="number">1</span>)       <span class="comment"># left</span>
+    dfs(grid, r, c+<span class="number">1</span>)       <span class="comment"># right</span>
+
+<span class="keyword">def</span> <span class="func">num_islands</span>(<span class="param">grid</span>):
+    count = <span class="number">0</span>
+    <span class="keyword">for</span> r <span class="keyword">in</span> <span class="builtin">range</span>(<span class="builtin">len</span>(grid)):
+        <span class="keyword">for</span> c <span class="keyword">in</span> <span class="builtin">range</span>(<span class="builtin">len</span>(grid[<span class="number">0</span>])):
+            <span class="keyword">if</span> grid[r][c] == <span class="string">'1'</span>:
+                count += <span class="number">1</span>
+                dfs(grid, r, c)
+    <span class="keyword">return</span> count</code></pre>
+          <div class="complexity">
+            <div class="complexity-item"><div class="complexity-label">Time</div><div class="complexity-val">O(rows &times; cols)</div></div>
+            <div class="complexity-item"><div class="complexity-label">Space</div><div class="complexity-val">O(rows &times; cols)</div></div>
+          </div>
+          <div class="insight"><strong>Key:</strong> DFS connected components. Bounds checking essential. Mark visited by changing '1' → '0'.</div>
+        </div></div>
+      </div>
+
+      <!-- 15. Coin Change -->
+      <div class="problem-card" data-search="coin change dynamic programming dp bottom up">
+        <div class="card-header">
+          <span class="card-num">#15</span>
+          <span class="card-title">Coin Change</span>
+          <div class="card-badges">
+            <span class="pattern-badge badge-medium">Medium</span>
+            <span class="pattern-badge badge-pattern">Dynamic Programming</span>
+          </div>
+        </div>
+        <div class="card-approach"><strong>Approach:</strong> DP array from 0 to amount. For each amount, try each coin: <code>dp[i] = min(dp[i], dp[i-coin]+1)</code>.</div>
+        <div class="expand-hint">click to expand</div>
+        <div class="card-expand"><div class="card-expand-inner">
+          <pre><code><span class="keyword">def</span> <span class="func">coin_change</span>(<span class="param">coins</span>, <span class="param">amount</span>):
+    dp = [<span class="builtin">float</span>(<span class="string">'inf'</span>)] * (amount + <span class="number">1</span>)
+    dp[<span class="number">0</span>] = <span class="number">0</span>
+    <span class="keyword">for</span> i <span class="keyword">in</span> <span class="builtin">range</span>(<span class="number">1</span>, amount + <span class="number">1</span>):
+        <span class="keyword">for</span> coin <span class="keyword">in</span> coins:
+            <span class="keyword">if</span> coin &lt;= i:
+                dp[i] = <span class="builtin">min</span>(dp[i], dp[i - coin] + <span class="number">1</span>)
+    <span class="keyword">return</span> dp[amount] <span class="keyword">if</span> dp[amount] != <span class="builtin">float</span>(<span class="string">'inf'</span>) <span class="keyword">else</span> -<span class="number">1</span></code></pre>
+          <div class="complexity">
+            <div class="complexity-item"><div class="complexity-label">Time</div><div class="complexity-val">O(amount &times; coins)</div></div>
+            <div class="complexity-item"><div class="complexity-label">Space</div><div class="complexity-val">O(amount)</div></div>
+          </div>
+          <div class="insight"><strong>Key:</strong> Initialize with <code>float('inf')</code>. Bottom-up DP. Try all coins for each sub-amount.</div>
+        </div></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===== PATTERN MAP ===== -->
+  <section class="section" id="patterns">
+    <div class="section-divider"></div>
+    <div class="section-header">
+      <h2>Pattern → Problem Map</h2>
+      <p>Recognize the pattern, apply the template</p>
+    </div>
+
+    <div style="overflow-x: auto;">
+      <table class="pattern-table">
+        <thead>
+          <tr>
+            <th>Pattern</th>
+            <th>When to Use</th>
+            <th>Key Data Structure</th>
+            <th>Problems</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong style="color: var(--accent);">Hash Map</strong></td>
+            <td>Need O(1) lookup, counting, grouping</td>
+            <td><code>dict</code></td>
+            <td>Two Sum, Valid Anagram, Group Anagrams</td>
+          </tr>
+          <tr>
+            <td><strong style="color: var(--accent);">Two Pointers</strong></td>
+            <td>Sorted array, find pairs, palindromes</td>
+            <td>Pointer indices</td>
+            <td>Two Sum II, Merge Sorted Lists</td>
+          </tr>
+          <tr>
+            <td><strong style="color: var(--accent);">Sliding Window</strong></td>
+            <td>Contiguous subarray/substring optimization</td>
+            <td><code>set</code> or <code>dict</code></td>
+            <td>Longest Substring Without Repeating</td>
+          </tr>
+          <tr>
+            <td><strong style="color: var(--accent);">Stack</strong></td>
+            <td>Matching brackets, nested structure, undo</td>
+            <td><code>list</code> as stack</td>
+            <td>Valid Parentheses</td>
+          </tr>
+          <tr>
+            <td><strong style="color: var(--accent);">Binary Search</strong></td>
+            <td>Sorted array, find target, minimize/maximize</td>
+            <td>Pointer indices</td>
+            <td>Binary Search</td>
+          </tr>
+          <tr>
+            <td><strong style="color: var(--accent);">Dynamic Programming</strong></td>
+            <td>Overlapping subproblems, optimal substructure</td>
+            <td><code>list</code> (dp array)</td>
+            <td>Climbing Stairs, Coin Change, Max Subarray</td>
+          </tr>
+          <tr>
+            <td><strong style="color: var(--accent);">DFS / BFS</strong></td>
+            <td>Graph traversal, connected components, paths</td>
+            <td>Recursion / Queue</td>
+            <td>Number of Islands</td>
+          </tr>
+          <tr>
+            <td><strong style="color: var(--accent);">Linked List</strong></td>
+            <td>In-place reversal, merge, cycle detection</td>
+            <td>Node pointers</td>
+            <td>Reverse List, Merge Two Lists</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===== PYTHON QUICK REF ===== -->
+  <section class="section" id="python">
+    <div class="section-divider"></div>
+    <div class="section-header">
+      <h2>Python Quick Reference</h2>
+      <p>Essential syntax and patterns for coding interviews</p>
+    </div>
+
+    <div class="ref-grid">
+
+      <div class="ref-card">
+        <h3><span class="icon">📝</span> Strings</h3>
+        <ul>
+          <li>Length: <code>len(s)</code></li>
+          <li>Slice: <code>s[0:5]</code> &nbsp; Reverse: <code>s[::-1]</code></li>
+          <li>Split: <code>s.split()</code> &nbsp; Join: <code>'-'.join(list)</code></li>
+          <li>Contains: <code>'hello' in s</code></li>
+          <li>F-string: <code>f"Hi {name}"</code></li>
+          <li>Upper/Lower: <code>s.upper()</code>, <code>s.lower()</code></li>
+        </ul>
+      </div>
+
+      <div class="ref-card">
+        <h3><span class="icon">📋</span> Lists</h3>
+        <ul>
+          <li>Create: <code>[1, 2, 3]</code> &nbsp; Last: <code>arr[-1]</code></li>
+          <li>Slice: <code>arr[1:3]</code>, <code>arr[:3]</code>, <code>arr[2:]</code></li>
+          <li>Add: <code>.append(x)</code> &nbsp; Remove last: <code>.pop()</code></li>
+          <li>Insert: <code>.insert(idx, val)</code></li>
+          <li>Sort: <code>sorted(arr)</code> (new) vs <code>arr.sort()</code> (in-place)</li>
+          <li>Check: <code>3 in arr</code></li>
+        </ul>
+      </div>
+
+      <div class="ref-card">
+        <h3><span class="icon">🗂️</span> Dictionaries</h3>
+        <ul>
+          <li>Create: <code>{'a': 1, 'b': 2}</code></li>
+          <li>Safe get: <code>d.get('key', 0)</code> — avoids KeyError</li>
+          <li>Delete: <code>del d['key']</code></li>
+          <li>Iterate: <code>d.keys()</code>, <code>d.values()</code>, <code>d.items()</code></li>
+          <li>Check: <code>'key' in d</code></li>
+          <li>Counter: <code>count[x] = count.get(x, 0) + 1</code></li>
+        </ul>
+      </div>
+
+      <div class="ref-card">
+        <h3><span class="icon">🔵</span> Sets</h3>
+        <ul>
+          <li>Create: <code>{1, 2, 3}</code> &nbsp; Empty: <code>set()</code></li>
+          <li>Add: <code>s.add(4)</code> &nbsp; Remove: <code>s.discard(3)</code></li>
+          <li>Check: <code>4 in s</code> — O(1) lookup!</li>
+          <li>Union: <code>s1 | s2</code> &nbsp; Intersect: <code>s1 & s2</code></li>
+          <li>Difference: <code>s1 - s2</code></li>
+        </ul>
+      </div>
+
+      <div class="ref-card">
+        <h3><span class="icon">🔄</span> Loops & Iteration</h3>
+        <ul>
+          <li>Range: <code>range(5)</code> → 0,1,2,3,4</li>
+          <li>With step: <code>range(0, 10, 2)</code> → 0,2,4,6,8</li>
+          <li>Enumerate: <code>for i, val in enumerate(arr):</code></li>
+          <li>Zip: <code>for a, b in zip(list1, list2):</code></li>
+          <li>Comprehension: <code>[x*2 for x in range(5)]</code></li>
+          <li>Dict comp: <code>{x: x*2 for x in range(5)}</code></li>
+        </ul>
+      </div>
+
+      <div class="ref-card">
+        <h3><span class="icon">⚡</span> Interview Must-Knows</h3>
+        <ul>
+          <li><code>float('inf')</code> and <code>float('-inf')</code></li>
+          <li><code>collections.Counter("hello")</code> → freq map</li>
+          <li><code>collections.defaultdict(list)</code></li>
+          <li><code>collections.deque()</code> → O(1) both ends</li>
+          <li><code>heapq.heappush(h, x)</code> — min-heap</li>
+          <li><code>sorted(arr, key=lambda x: x[1])</code></li>
+          <li>Swap: <code>a, b = b, a</code></li>
+          <li>Ternary: <code>x if condition else y</code></li>
+        </ul>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===== AI AGENT PATTERNS ===== -->
+  <section class="section" id="ai-agents">
+    <div class="section-divider"></div>
+    <div class="section-header">
+      <h2>AI Agent Architecture Patterns</h2>
+      <p>6 progressive agent implementations — from basics to production</p>
+    </div>
+
+    <div class="ai-grid">
+
+      <div class="ai-card">
+        <h3><span class="pattern-badge badge-ai">Level 1</span> Simple Agent (No API)</h3>
+        <div class="desc">Functions as tools + keyword-based tool selection + agent loop</div>
+        <pre><code><span class="comment"># Tools as Python functions</span>
+tools = {<span class="string">"calculator"</span>: calc, <span class="string">"weather"</span>: weather}
+
+<span class="keyword">def</span> <span class="func">simple_agent</span>(question):
+    tool = pick_tool(question)  <span class="comment"># keyword match</span>
+    <span class="keyword">return</span> tools[tool](question)</code></pre>
+        <div class="key-concept"><strong>Core:</strong> Tool registry (dict) + tool picker (if/else) + agent loop</div>
+      </div>
+
+      <div class="ai-card">
+        <h3><span class="pattern-badge badge-ai">Level 2</span> Async Agent + Pydantic</h3>
+        <div class="desc">Concurrent API calls + type-safe request/response models</div>
+        <pre><code><span class="comment"># 3 API calls in 1s (parallel) vs 3s (serial)</span>
+results = <span class="keyword">await</span> asyncio.gather(
+    fetch_supplier(<span class="string">"SUP-001"</span>),
+    fetch_inventory(<span class="string">"ITEM-123"</span>),
+    fetch_price(<span class="string">"ITEM-123"</span>)
+)</code></pre>
+        <div class="key-concept"><strong>Core:</strong> <code>asyncio.gather()</code> for parallel calls + Pydantic for validation</div>
+      </div>
+
+      <div class="ai-card">
+        <h3><span class="pattern-badge badge-ai">Level 3</span> MCP (Model Context Protocol)</h3>
+        <div class="desc">Server exposes tools, client discovers and calls them dynamically</div>
+        <pre><code><span class="comment"># Server registers tools</span>
+server.register_tool(<span class="string">"search"</span>, desc, fn)
+<span class="comment"># Client discovers & calls</span>
+tools = client.discover_tools()
+result = client.use_tool(<span class="string">"search"</span>, args)</code></pre>
+        <div class="key-concept"><strong>Core:</strong> register_tool → list_tools → call_tool (server/client pattern)</div>
+      </div>
+
+      <div class="ai-card">
+        <h3><span class="pattern-badge badge-ai">Level 4</span> DSPy Agent (LLM Programming)</h3>
+        <div class="desc">Structured LLM programming — Signatures, Modules, auto-optimization</div>
+        <pre><code><span class="comment"># ReAct loop</span>
+Step 1: THOUGHT  → decide what to do
+Step 2: ACTION   → pick & call a tool
+Step 3: OBSERVE  → see the result
+Step 4: Repeat or return answer</code></pre>
+        <div class="key-concept"><strong>Core:</strong> dspy.Signature → dspy.Predict → dspy.ChainOfThought → dspy.ReAct</div>
+      </div>
+
+      <div class="ai-card">
+        <h3><span class="pattern-badge badge-ai">Level 5</span> Real LLM Agent (Function Calling)</h3>
+        <div class="desc">LLM decides which tool to use via OpenAI function calling</div>
+        <pre><code><span class="comment"># LLM picks the tool (not keywords!)</span>
+response = openai.chat(
+    messages=[{<span class="string">"role"</span>: <span class="string">"user"</span>, <span class="string">"content"</span>: q}],
+    tools=tool_descriptions  <span class="comment"># JSON schema</span>
+)
+<span class="comment"># Execute tool LLM chose → send result back</span></code></pre>
+        <div class="key-concept"><strong>Core:</strong> Send tools as JSON schema → LLM decides → execute → return result to LLM</div>
+      </div>
+
+      <div class="ai-card">
+        <h3><span class="pattern-badge badge-ai">Level 6</span> Observable Agent (OpenTelemetry)</h3>
+        <div class="desc">Traces + Metrics + Logs — understand what happens inside your agent</div>
+        <pre><code><span class="comment"># Trace spans for each step</span>
+<span class="keyword">with</span> tracer.start_span(<span class="string">"agent_query"</span>) <span class="keyword">as</span> span:
+    span.set_attribute(<span class="string">"question"</span>, q)
+<span class="comment"># Metrics: request count, latency p99, errors</span></code></pre>
+        <div class="key-concept"><strong>Core:</strong> Trace (request journey) → Span (unit of work) → Metrics (counters, histograms)</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===== CHEAT SHEET ===== -->
+  <section class="section" id="cheatsheet">
+    <div class="section-divider"></div>
+    <div class="section-header">
+      <h2>Interview Day Cheat Sheet</h2>
+      <p>Last-minute reminders before you walk in</p>
+    </div>
+
+    <div class="cheat-grid">
+
+      <div class="cheat-card">
+        <h4>Problem-Solving Framework</h4>
+        <ul>
+          <li>Clarify inputs, outputs, edge cases</li>
+          <li>Think out loud — share your approach</li>
+          <li>Start with brute force, then optimize</li>
+          <li>Write code, then trace through an example</li>
+          <li>Analyze time & space complexity</li>
+        </ul>
+      </div>
+
+      <div class="cheat-card">
+        <h4>Pattern Recognition Triggers</h4>
+        <ul>
+          <li>"Find pair/complement" → Hash Map / Two Pointers</li>
+          <li>"Sorted array" → Binary Search / Two Pointers</li>
+          <li>"Subarray/substring" → Sliding Window</li>
+          <li>"Matching/nesting" → Stack</li>
+          <li>"Grid/graph traversal" → DFS / BFS</li>
+          <li>"Min/max ways" → Dynamic Programming</li>
+          <li>"Top K / Kth largest" → Heap</li>
+        </ul>
+      </div>
+
+      <div class="cheat-card">
+        <h4>Complexity Quick Ref</h4>
+        <ul>
+          <li>O(1) — Hash lookup, array index</li>
+          <li>O(log n) — Binary search</li>
+          <li>O(n) — Single loop, hash map build</li>
+          <li>O(n log n) — Sorting (best general)</li>
+          <li>O(n&sup2;) — Nested loops (usually avoidable)</li>
+          <li>O(2&#8319;) — Recursion without memo</li>
+        </ul>
+      </div>
+
+      <div class="cheat-card">
+        <h4>Common Edge Cases</h4>
+        <ul>
+          <li>Empty input: <code>[]</code>, <code>""</code>, <code>None</code></li>
+          <li>Single element: <code>[1]</code>, <code>"a"</code></li>
+          <li>All same: <code>[5,5,5,5]</code></li>
+          <li>Already sorted / reverse sorted</li>
+          <li>Negative numbers</li>
+          <li>Integer overflow (Python handles, mention it)</li>
+        </ul>
+      </div>
+
+      <div class="cheat-card">
+        <h4>Python Gotchas</h4>
+        <ul>
+          <li><code>//</code> for integer division (not <code>/</code>)</li>
+          <li><code>True/False/None</code> are capitalized</li>
+          <li><code>list.sort()</code> returns None!</li>
+          <li><code>range(n)</code> goes 0 to n-1</li>
+          <li>Mutable default args are shared</li>
+          <li><code>is</code> vs <code>==</code> (identity vs equality)</li>
+        </ul>
+      </div>
+
+      <div class="cheat-card">
+        <h4>Communication Tips</h4>
+        <ul>
+          <li>Ask "Can I assume..." before starting</li>
+          <li>Say "I'm considering X because..."</li>
+          <li>If stuck: "Let me think about a simpler version"</li>
+          <li>After coding: "Let me trace through this example"</li>
+          <li>Always state time/space complexity</li>
+        </ul>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer style="text-align: center; padding: 40px 20px; color: var(--text-muted); font-size: 0.8rem; border-top: 1px solid var(--border);">
+    Quick Reference — Built for rapid interview prep
+  </footer>
+
+  <!-- Scroll to top -->
+  <button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+  <script>
+    // Card expand/collapse
+    document.querySelectorAll('.problem-card').forEach(card => {
+      card.addEventListener('click', (e) => {
+        if (e.target.tagName === 'A') return;
+        card.classList.toggle('expanded');
+      });
+    });
+
+    // Search/filter
+    function filterCards(query) {
+      const q = query.toLowerCase();
+      document.querySelectorAll('.problem-card').forEach(card => {
+        const searchText = (card.dataset.search || '') + ' ' + card.textContent.toLowerCase();
+        card.style.display = searchText.includes(q) ? '' : 'none';
+      });
+    }
+
+    // Scroll to top button
+    window.addEventListener('scroll', () => {
+      document.getElementById('scrollTop').classList.toggle('visible', window.scrollY > 400);
+    });
+
+    // Smooth scroll for nav links
+    document.querySelectorAll('.nav-links a').forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const target = document.querySelector(link.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    // Active nav highlight on scroll
+    const sections = document.querySelectorAll('.section[id]');
+    window.addEventListener('scroll', () => {
+      let current = '';
+      sections.forEach(section => {
+        if (window.scrollY >= section.offsetTop - 100) {
+          current = section.getAttribute('id');
+        }
+      });
+      document.querySelectorAll('.nav-links a').forEach(link => {
+        link.classList.toggle('active', link.getAttribute('href') === '#' + current);
+      });
+    });
+  </script>
+</body>
+</html>

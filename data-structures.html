@@ -1,0 +1,1578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Data Structures & Algorithms — Quick Reference</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0a0a14;
+      --bg-secondary: #12121f;
+      --bg-card: #16162a;
+      --bg-code: #1a1a2e;
+      --text-primary: #e2e8f0;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #6366f1;
+      --purple: #8b5cf6;
+      --green: #10b981;
+      --orange: #f59e0b;
+      --red: #ef4444;
+      --blue: #3b82f6;
+      --cyan: #06b6d4;
+      --pink: #ec4899;
+      --border: #1e293b;
+      --border-accent: rgba(99, 102, 241, 0.3);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Navbar */
+    .navbar {
+      position: fixed; top: 0; width: 100%;
+      background: rgba(10, 10, 20, 0.95);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      z-index: 1000; padding: 0 20px;
+    }
+    .nav-inner {
+      max-width: 1400px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; height: 60px;
+    }
+    .nav-logo {
+      font-size: 1.2rem; font-weight: 800;
+      background: linear-gradient(135deg, var(--accent), var(--purple));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .nav-links { display: flex; gap: 6px; list-style: none; flex-wrap: wrap; }
+    .nav-links a {
+      color: var(--text-secondary); text-decoration: none; font-size: 0.78rem;
+      font-weight: 500; padding: 6px 10px; border-radius: 6px; transition: all 0.2s;
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--accent); background: rgba(99, 102, 241, 0.1); }
+    .back-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      color: var(--accent); text-decoration: none; font-size: 0.82rem; font-weight: 500;
+      padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border-accent);
+      transition: all 0.2s;
+    }
+    .back-link:hover { background: rgba(99, 102, 241, 0.1); }
+
+    /* Hero */
+    .hero {
+      padding: 100px 20px 40px; text-align: center;
+      background: radial-gradient(ellipse at center top, rgba(139, 92, 246, 0.08), transparent 60%);
+    }
+    .hero h1 {
+      font-size: 2.8rem; font-weight: 900; margin-bottom: 12px;
+      background: linear-gradient(135deg, #fff, var(--purple));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero p { color: var(--text-secondary); font-size: 1.1rem; max-width: 650px; margin: 0 auto 20px; }
+    .hero-stats { display: flex; justify-content: center; gap: 30px; flex-wrap: wrap; }
+    .stat { text-align: center; }
+    .stat-num { font-size: 2rem; font-weight: 800; color: var(--purple); }
+    .stat-label { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+
+    /* Sections */
+    .section { max-width: 1400px; margin: 0 auto; padding: 40px 20px; }
+    .section-header { text-align: center; margin-bottom: 30px; }
+    .section-header h2 { font-size: 1.8rem; font-weight: 800; margin-bottom: 8px; }
+    .section-header p { color: var(--text-secondary); font-size: 0.95rem; }
+    .section-divider { height: 1px; background: linear-gradient(90deg, transparent, var(--border-accent), transparent); margin: 20px 0; }
+
+    /* Badges */
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 100px;
+      font-size: 0.68rem; font-weight: 600; margin: 2px;
+    }
+    .badge-easy { background: rgba(16, 185, 129, 0.15); color: var(--green); }
+    .badge-medium { background: rgba(245, 158, 11, 0.15); color: var(--orange); }
+    .badge-hard { background: rgba(239, 68, 68, 0.15); color: var(--red); }
+    .badge-pattern { background: rgba(99, 102, 241, 0.12); color: var(--accent); }
+    .badge-stable { background: rgba(16, 185, 129, 0.12); color: var(--green); }
+    .badge-unstable { background: rgba(239, 68, 68, 0.12); color: var(--red); }
+    .badge-inplace { background: rgba(6, 182, 212, 0.12); color: var(--cyan); }
+
+    /* Topic Cards */
+    .topic-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 12px; overflow: hidden; transition: all 0.3s; cursor: pointer;
+      margin-bottom: 16px;
+    }
+    .topic-card:hover { border-color: var(--border-accent); box-shadow: 0 8px 30px rgba(99, 102, 241, 0.08); }
+    .topic-header {
+      padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .topic-title { font-size: 1.05rem; font-weight: 700; flex: 1; }
+    .topic-subtitle { font-size: 0.82rem; color: var(--text-secondary); padding: 0 20px 12px; }
+    .expand-hint { font-size: 0.7rem; color: var(--text-muted); text-align: right; padding: 0 20px 10px; }
+    .topic-card.expanded .expand-hint { display: none; }
+    .topic-expand { max-height: 0; overflow: hidden; transition: max-height 0.5s ease; }
+    .topic-card.expanded .topic-expand { max-height: 8000px; }
+    .topic-expand-inner { padding: 0 20px 24px; border-top: 1px solid var(--border); }
+
+    /* Code */
+    pre {
+      background: var(--bg-code); border: 1px solid var(--border); border-radius: 8px;
+      padding: 14px 16px; overflow-x: auto; margin: 10px 0; font-size: 0.8rem; line-height: 1.6;
+    }
+    code { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; }
+    .keyword { color: #c792ea; } .func { color: #82aaff; } .string { color: #c3e88d; }
+    .comment { color: #546e7a; } .number { color: #f78c6c; } .builtin { color: #ffcb6b; }
+    .param { color: #f07178; }
+
+    /* Complexity */
+    .complexity { display: flex; gap: 12px; margin: 10px 0; flex-wrap: wrap; }
+    .complexity-item {
+      background: rgba(99, 102, 241, 0.08); border: 1px solid rgba(99, 102, 241, 0.2);
+      border-radius: 8px; padding: 8px 14px; min-width: 120px;
+    }
+    .complexity-label { font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .complexity-val { font-family: 'JetBrains Mono', monospace; font-size: 0.95rem; font-weight: 700; color: var(--green); }
+
+    /* Insight */
+    .insight {
+      background: rgba(16, 185, 129, 0.06); border-left: 3px solid var(--green);
+      border-radius: 0 8px 8px 0; padding: 10px 14px; margin: 10px 0;
+      font-size: 0.82rem; color: var(--text-secondary);
+    }
+    .insight strong { color: var(--green); }
+    .warn {
+      background: rgba(245, 158, 11, 0.06); border-left: 3px solid var(--orange);
+      border-radius: 0 8px 8px 0; padding: 10px 14px; margin: 10px 0;
+      font-size: 0.82rem; color: var(--text-secondary);
+    }
+    .warn strong { color: var(--orange); }
+
+    /* Comparison Table */
+    .cmp-table {
+      width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.82rem;
+    }
+    .cmp-table th {
+      background: var(--bg-code); color: var(--accent); text-align: left;
+      padding: 10px 14px; font-weight: 600; border-bottom: 2px solid var(--border-accent);
+    }
+    .cmp-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); color: var(--text-secondary); }
+    .cmp-table tr:hover td { background: rgba(99, 102, 241, 0.04); }
+    .cmp-table code { background: var(--bg-code); padding: 2px 6px; border-radius: 4px; font-size: 0.78rem; }
+    .val-best { color: var(--green); font-weight: 600; }
+    .val-avg { color: var(--orange); font-weight: 600; }
+    .val-worst { color: var(--red); font-weight: 600; }
+
+    /* ASCII Diagram */
+    .ascii-diagram {
+      background: var(--bg-code); border: 1px solid var(--border); border-radius: 8px;
+      padding: 16px 20px; margin: 12px 0; overflow-x: auto;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; line-height: 1.5;
+      color: var(--cyan); white-space: pre;
+    }
+
+    /* Sub-section heading */
+    .sub-heading {
+      font-size: 0.95rem; font-weight: 700; color: var(--accent);
+      margin: 20px 0 10px; padding-bottom: 6px;
+      border-bottom: 1px solid rgba(99, 102, 241, 0.15);
+    }
+
+    /* Grid for side-by-side */
+    .side-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    /* Scroll to top */
+    .scroll-top {
+      position: fixed; bottom: 30px; right: 30px; width: 44px; height: 44px;
+      background: var(--purple); border: none; border-radius: 50%; color: #fff;
+      font-size: 1.2rem; cursor: pointer; opacity: 0; transition: all 0.3s; z-index: 100;
+    }
+    .scroll-top.visible { opacity: 1; }
+    .scroll-top:hover { transform: translateY(-3px); }
+
+    @media (max-width: 768px) {
+      .hero h1 { font-size: 1.8rem; }
+      .side-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .complexity { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <div class="nav-logo">DS & Algorithms</div>
+      <ul class="nav-links">
+        <li><a href="#sorting">Sorting</a></li>
+        <li><a href="#searching">Searching</a></li>
+        <li><a href="#linked-lists">Linked Lists</a></li>
+        <li><a href="#trees">Trees</a></li>
+        <li><a href="#matrices">Matrices</a></li>
+        <li><a href="#complexity">Big-O</a></li>
+        <li><a href="dsa-advanced.html" style="color: var(--pink);">Advanced →</a></li>
+        <li><a href="design-patterns.html" style="color: #14b8a6;">Patterns →</a></li>
+        <li><a href="index.html" style="color: var(--purple);">← Problems</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <a href="index.html" class="back-link">← Back to Coding Interview Prep</a>
+    <h1 style="margin-top: 20px;">Data Structures & Algorithms</h1>
+    <p>Sorting, searching, trees, linked lists, matrices — visual explanations with Python code and complexity analysis.</p>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-num">7</div><div class="stat-label">Sorting Algos</div></div>
+      <div class="stat"><div class="stat-num">4</div><div class="stat-label">Search Methods</div></div>
+      <div class="stat"><div class="stat-num">5</div><div class="stat-label">Tree Types</div></div>
+      <div class="stat"><div class="stat-num">6</div><div class="stat-label">List Operations</div></div>
+      <div class="stat"><div class="stat-num">5</div><div class="stat-label">Matrix Patterns</div></div>
+    </div>
+  </section>
+
+  <!-- ========== SORTING ========== -->
+  <section class="section" id="sorting">
+    <div class="section-header">
+      <h2>Sorting Algorithms</h2>
+      <p>From simple O(n&sup2;) to efficient O(n log n) — know when to use each</p>
+    </div>
+
+    <!-- Comparison Table -->
+    <div style="overflow-x: auto; margin-bottom: 24px;">
+      <table class="cmp-table">
+        <thead>
+          <tr><th>Algorithm</th><th>Best</th><th>Average</th><th>Worst</th><th>Space</th><th>Stable?</th><th>When to Use</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Bubble Sort</strong></td><td class="val-best">O(n)</td><td class="val-worst">O(n&sup2;)</td><td class="val-worst">O(n&sup2;)</td><td>O(1)</td><td>Yes</td><td>Teaching only</td></tr>
+          <tr><td><strong>Selection Sort</strong></td><td class="val-worst">O(n&sup2;)</td><td class="val-worst">O(n&sup2;)</td><td class="val-worst">O(n&sup2;)</td><td>O(1)</td><td>No</td><td>Minimal swaps needed</td></tr>
+          <tr><td><strong>Insertion Sort</strong></td><td class="val-best">O(n)</td><td class="val-worst">O(n&sup2;)</td><td class="val-worst">O(n&sup2;)</td><td>O(1)</td><td>Yes</td><td>Small/nearly sorted arrays</td></tr>
+          <tr><td><strong>Merge Sort</strong></td><td class="val-best">O(n log n)</td><td class="val-best">O(n log n)</td><td class="val-best">O(n log n)</td><td>O(n)</td><td>Yes</td><td>Guaranteed O(n log n), stability needed</td></tr>
+          <tr><td><strong>Quick Sort</strong></td><td class="val-best">O(n log n)</td><td class="val-best">O(n log n)</td><td class="val-worst">O(n&sup2;)</td><td>O(log n)</td><td>No</td><td>General purpose, best avg performance</td></tr>
+          <tr><td><strong>Heap Sort</strong></td><td class="val-best">O(n log n)</td><td class="val-best">O(n log n)</td><td class="val-best">O(n log n)</td><td>O(1)</td><td>No</td><td>In-place + guaranteed O(n log n)</td></tr>
+          <tr><td><strong>Counting Sort</strong></td><td class="val-best">O(n + k)</td><td class="val-best">O(n + k)</td><td class="val-best">O(n + k)</td><td>O(k)</td><td>Yes</td><td>Small integer range (k)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Bubble Sort -->
+    <div class="topic-card" data-search="bubble sort swap adjacent compare">
+      <div class="topic-header">
+        <span class="topic-title">Bubble Sort</span>
+        <div><span class="badge badge-easy">Easy</span><span class="badge badge-stable">Stable</span><span class="badge badge-inplace">In-place</span></div>
+      </div>
+      <div class="topic-subtitle">Repeatedly swap adjacent elements if they're in the wrong order. Largest "bubbles" to the end.</div>
+      <div class="expand-hint">click to expand</div>
+      <div class="topic-expand"><div class="topic-expand-inner">
+        <div class="ascii-diagram">Pass 1: [5, 3, 8, 1, 2]
+         5>3 swap → [3, 5, 8, 1, 2]
+         5<8 ok   → [3, 5, 8, 1, 2]
+         8>1 swap → [3, 5, 1, 8, 2]
+         8>2 swap → [3, 5, 1, 2, 8] ← 8 bubbled to end
+
+Pass 2: [3, 5, 1, 2, | 8]
+         3<5 ok   → [3, 5, 1, 2, | 8]
+         5>1 swap → [3, 1, 5, 2, | 8]
+         5>2 swap → [3, 1, 2, 5, | 8]
+
+Pass 3: [3, 1, 2, | 5, 8]  →  [1, 2, 3, | 5, 8]  ✓ Sorted!</div>
+        <pre><code><span class="keyword">def</span> <span class="func">bubble_sort</span>(<span class="param">arr</span>):
+    n = <span class="builtin">len</span>(arr)
+    <span class="keyword">for</span> i <span class="keyword">in</span> <span class="builtin">range</span>(n):
+        swapped = <span class="builtin">False</span>
+        <span class="keyword">for</span> j <span class="keyword">in</span> <span class="builtin">range</span>(n - i - <span class="number">1</span>):
+            <span class="keyword">if</span> arr[j] > arr[j + <span class="number">1</span>]:
+                arr[j], arr[j + <span class="number">1</span>] = arr[j + <span class="number">1</span>], arr[j]
+                swapped = <span class="builtin">True</span>
+        <span class="keyword">if not</span> swapped:     <span class="comment"># optimization: stop if no swaps</span>
+            <span class="keyword">break</span>
+    <span class="keyword">return</span> arr</code></pre>
+        <div class="complexity">
+          <div class="complexity-item"><div class="complexity-label">Best</div><div class="complexity-val">O(n)</div></div>
+          <div class="complexity-item"><div class="complexity-label">Avg / Worst</div><div class="complexity-val">O(n&sup2;)</div></div>
+          <div class="complexity-item"><div class="complexity-label">Space</div><div class="complexity-val">O(1)</div></div>
+        </div>
+        <div class="insight"><strong>Key:</strong> The <code>swapped</code> flag optimization gives O(n) best case for already-sorted arrays. Never use in production — teaching only.</div>
+      </div></div>
+    </div>
+
+    <!-- Selection Sort -->
+    <div class="topic-card" data-search="selection sort minimum find swap">
+      <div class="topic-header">
+        <span class="topic-title">Selection Sort</span>
+        <div><span class="badge badge-easy">Easy</span><span class="badge badge-unstable">Unstable</span><span class="badge badge-inplace">In-place</span></div>
+      </div>
+      <div class="topic-subtitle">Find the minimum element, put it in the correct position. Repeat for remaining.</div>
+      <div class="expand-hint">click to expand</div>
+      <div class="topic-expand"><div class="topic-expand-inner">
+        <div class="ascii-diagram">Array: [64, 25, 12, 22, 11]
+
+Step 1: Find min(64,25,12,22,11) = 11 → swap with 64
+        [11, 25, 12, 22, 64]
+Step 2: Find min(25,12,22,64)    = 12 → swap with 25
+        [11, 12, 25, 22, 64]
+Step 3: Find min(25,22,64)       = 22 → swap with 25
+        [11, 12, 22, 25, 64]
+Step 4: Find min(25,64)          = 25 → already in place
+        [11, 12, 22, 25, 64]  ✓ Sorted!</div>
+        <pre><code><span class="keyword">def</span> <span class="func">selection_sort</span>(<span class="param">arr</span>):
+    n = <span class="builtin">len</span>(arr)
+    <span class="keyword">for</span> i <span class="keyword">in</span> <span class="builtin">range</span>(n):
+        min_idx = i
+        <span class="keyword">for</span> j <span class="keyword">in</span> <span class="builtin">range</span>(i + <span class="number">1</span>, n):
+            <span class="keyword">if</span> arr[j] < arr[min_idx]:
+                min_idx = j
+        arr[i], arr[min_idx] = arr[min_idx], arr[i]
+    <span class="keyword">return</span> arr</code></pre>
+        <div class="complexity">
+          <div class="complexity-item"><div class="complexity-label">All Cases</div><div class="complexity-val">O(n&sup2;)</div></div>
+          <div class="complexity-item"><div class="complexity-label">Space</div><div class="complexity-val">O(1)</div></div>
+          <div class="complexity-item"><div class="complexity-label">Swaps</div><div class="complexity-val">O(n)</div></div>
+        </div>
+        <div class="insight"><strong>Key:</strong> Always O(n&sup2;) — no best-case optimization. But only O(n) swaps, useful when writes are expensive.</div>
+      </div></div>
+    </div>
+
+    <!-- Insertion Sort -->
+    <div class="topic-card" data-search="insertion sort shift insert sorted portion">
+      <div class="topic-header">
+        <span class="topic-title">Insertion Sort</span>
+        <div><span class="badge badge-easy">Easy</span><span class="badge badge-stable">Stable</span><span class="badge badge-inplace">In-place</span></div>
+      </div>
+      <div class="topic-subtitle">Build sorted array one element at a time. Pick next element, insert into correct position.</div>
+      <div class="expand-hint">click to expand</div>
+      <div class="topic-expand"><div class="topic-expand-inner">
+        <div class="ascii-diagram">Array: [5, 2, 4, 6, 1, 3]
+
+Step 1: key=2  [5, 5, 4, 6, 1, 3] → [2, 5, 4, 6, 1, 3]
+                ↑ sorted
+Step 2: key=4  [2, 5, 5, 6, 1, 3] → [2, 4, 5, 6, 1, 3]
+                ↑──↑ sorted
+Step 3: key=6  already in place    → [2, 4, 5, 6, 1, 3]
+                ↑─────↑ sorted
+Step 4: key=1  shift all right     → [1, 2, 4, 5, 6, 3]
+                ↑────────↑ sorted
+Step 5: key=3  shift 4,5,6 right   → [1, 2, 3, 4, 5, 6]  ✓</div>
+        <pre><code><span class="keyword">def</span> <span class="func">insertion_sort</span>(<span class="param">arr</span>):
+    <span class="keyword">for</span> i <span class="keyword">in</span> <span class="builtin">range</span>(<span class="number">1</span>, <span class="builtin">len</span>(arr)):
+        key = arr[i]
+        j = i - <span class="number">1</span>
+        <span class="keyword">while</span> j >= <span class="number">0</span> <span class="keyword">and</span> arr[j] > key:
+            arr[j + <span class="number">1</span>] = arr[j]    <span class="comment"># shift right</span>
+            j -= <span class="number">1</span>
+        arr[j + <span class="number">1</span>] = key           <span class="comment"># insert</span>
+    <span class="keyword">return</span> arr</code></pre>
+        <div class="complexity">
+          <div class="complexity-item"><div class="complexity-label">Best</div><div class="complexity-val">O(n)</div></div>
+          <div class="complexity-item"><div class="complexity-label">Avg / Worst</div><div class="complexity-val">O(n&sup2;)</div></div>
+          <div class="complexity-item"><div class="complexity-label">Space</div><div class="complexity-val">O(1)</div></div>
+        </div>
+        <div class="insight"><strong>Key:</strong> Best for small arrays (&lt;20) and nearly sorted data. Python's <code>sorted()</code> uses TimSort which combines merge sort + insertion sort.</div>
+      </div></div>
+    </div>
+
+    <!-- Merge Sort -->
+    <div class="topic-card" data-search="merge sort divide conquer recursive split merge">
+      <div class="topic-header">
+        <span class="topic-title">Merge Sort</span>
+        <div><span class="badge badge-medium">Medium</span><span class="badge badge-stable">Stable</span><span class="badge badge-pattern">Divide & Conquer</span></div>
+      </div>
+      <div class="topic-subtitle">Divide array in half recursively, then merge sorted halves back together.</div>
+      <div class="expand-hint">click to expand</div>
+      <div class="topic-expand"><div class="topic-expand-inner">
+        <div class="ascii-diagram">           [38, 27, 43, 3, 9, 82, 10]
+                    /                  \
+          [38, 27, 43, 3]        [9, 82, 10]
+           /          \            /        \
+      [38, 27]    [43, 3]     [9, 82]     [10]
+       /    \      /    \      /    \        |
+     [38]  [27] [43]   [3]  [9]  [82]    [10]
+       \    /      \    /      \    /        |
+      [27, 38]    [3, 43]     [9, 82]     [10]
+           \          /            \        /
+        [3, 27, 38, 43]        [9, 10, 82]
+                    \                /
+          [3, 9, 10, 27, 38, 43, 82]  ✓</div>
+        <pre><code><span class="keyword">def</span> <span class="func">merge_sort</span>(<span class="param">arr</span>):
+    <span class="keyword">if</span> <span class="builtin">len</span>(arr) <= <span class="number">1</span>:
+        <span class="keyword">return</span> arr
+
+    mid = <span class="builtin">len</span>(arr) // <span class="number">2</span>
+    left = merge_sort(arr[:mid])
+    right = merge_sort(arr[mid:])
+    <span class="keyword">return</span> merge(left, right)
+
+<span class="keyword">def</span> <span class="func">merge</span>(<span class="param">left</span>, <span class="param">right</span>):
+    result = []
+    i = j = <span class="number">0</span>
+    <span class="keyword">while</span> i < <span class="builtin">len</span>(left) <span class="keyword">and</span> j < <span class="builtin">len</span>(right):
+        <span class="keyword">if</span> left[i] <= right[j]:
+            result.append(left[i])
+            i += <span class="number">1</span>
+        <span class="keyword">else</span>:
+            result.append(right[j])
+            j += <span class="number">1</span>
+    result.extend(left[i:])
+    result.extend(right[j:])
+    <span class="keyword">return</span> result</code></pre>
+        <div class="complexity">
+          <div class="complexity-item"><div class="complexity-label">All Cases</div><div class="complexity-val">O(n log n)</div></div>
+          <div class="complexity-item"><div class="complexity-label">Space</div><div class="complexity-val">O(n)</div></div>
+        </div>
+        <div class="insight"><strong>Key:</strong> Guaranteed O(n log n) — no worst case degradation. Stable. Extra O(n) space. Used for sorting linked lists (no random access needed).</div>
+        <div class="warn"><strong>Interview tip:</strong> If asked "sort linked list" → merge sort is the answer (O(1) extra space for linked lists).</div>
+      </div></div>
+    </div>
+
+    <!-- Quick Sort -->
+    <div class="topic-card" data-search="quick sort pivot partition divide conquer">
+      <div class="topic-header">
+        <span class="topic-title">Quick Sort</span>
+        <div><span class="badge badge-medium">Medium</span><span class="badge badge-unstable">Unstable</span><span class="badge badge-pattern">Divide & Conquer</span></div>
+      </div>
+      <div class="topic-subtitle">Pick a pivot, partition array so smaller elements go left, larger go right. Recurse on each half.</div>
+      <div class="expand-hint">click to expand</div>
+      <div class="topic-expand"><div class="topic-expand-inner">
+        <div class="ascii-diagram">Array: [10, 7, 8, 9, 1, 5]   pivot = 5
+
+Partition: elements ≤ 5 go left, > 5 go right
+           [1, 5, | 8, 9, 10, 7]
+            ↑       ↑
+          left     right
+
+Recurse left:  [1, 5] → already sorted
+Recurse right: [8, 9, 10, 7] → pivot=7 → [7, | 9, 10, 8]
+               → recurse → [7, 8, 9, 10]
+
+Result: [1, 5, 7, 8, 9, 10]  ✓</div>
+        <pre><code><span class="keyword">def</span> <span class="func">quick_sort</span>(<span class="param">arr</span>):
+    <span class="keyword">if</span> <span class="builtin">len</span>(arr) <= <span class="number">1</span>:
+        <span class="keyword">return</span> arr
+    pivot = arr[<span class="builtin">len</span>(arr) // <span class="number">2</span>]
+    left = [x <span class="keyword">for</span> x <span class="keyword">in</span> arr <span class="keyword">if</span> x < pivot]
+    middle = [x <span class="keyword">for</span> x <span class="keyword">in</span> arr <span class="keyword">if</span> x == pivot]
+    right = [x <span class="keyword">for</span> x <span class="keyword">in</span> arr <span class="keyword">if</span> x > pivot]
+    <span class="keyword">return</span> quick_sort(left) + middle + quick_sort(right)
+
+<span class="comment"># In-place version (interview standard)</span>
+<span class="keyword">def</span> <span class="func">quick_sort_inplace</span>(<span class="param">arr</span>, <span class="param">low</span>, <span class="param">high</span>):
+    <span class="keyword">if</span> low < high:
+        pi = partition(arr, low, high)
+        quick_sort_inplace(arr, low, pi - <span class="number">1</span>)
+        quick_sort_inplace(arr, pi + <span class="number">1</span>, high)
+
+<span class="keyword">def</span> <span class="func">partition</span>(<span class="param">arr</span>, <span class="param">low</span>, <span class="param">high</span>):
+    pivot = arr[high]
+    i = low - <span class="number">1</span>
+    <span class="keyword">for</span> j <span class="keyword">in</span> <span class="builtin">range</span>(low, high):
+        <span class="keyword">if</span> arr[j] <= pivot:
+            i += <span class="number">1</span>
+            arr[i], arr[j] = arr[j], arr[i]
+    arr[i + <span class="number">1</span>], arr[high] = arr[high], arr[i + <span class="number">1</span>]
+    <span class="keyword">return</span> i + <span class="number">1</span></code></pre>
+        <div class="complexity">
+          <div class="complexity-item"><div class="complexity-label">Best / Avg</div><div class="complexity-val">O(n log n)</div></div>
+          <div class="complexity-item"><div class="complexity-label">Worst</div><div class="complexity-val">O(n&sup2;)</div></div>
+          <div class="complexity-item"><div class="complexity-label">Space</div><div class="complexity-val">O(log n)</div></div>
+        </div>
+        <div class="insight"><strong>Key:</strong> Fastest in practice due to cache locality. Worst case O(n&sup2;) when pivot is always min/max — fix with random pivot.</div>
+        <div class="warn"><strong>Interview tip:</strong> Know both the clean list comprehension version AND the in-place partition version.</div>
+      </div></div>
+    </div>
+
+    <!-- Heap Sort -->
+    <div class="topic-card" data-search="heap sort binary heap heapify extract max min">
+      <div class="topic-header">
+        <span class="topic-title">Heap Sort</span>
+        <div><span class="badge badge-medium">Medium</span><span class="badge badge-unstable">Unstable</span><span class="badge badge-inplace">In-place</span></div>
+      </div>
+      <div class="topic-subtitle">Build a max-heap, then repeatedly extract the maximum to build sorted array from the end.</div>
+      <div class="expand-hint">click to expand</div>
+      <div class="topic-expand"><div class="topic-expand-inner">
+        <div class="ascii-diagram">Array as tree:       Build Max-Heap:       Extract max:
+      4                    9                   [sorted→]
+     / \                  / \                 Swap root↔last
+    10   3              10   8               then heapify root
+   / \  /              / \  /
+  5  1 8              5  1 3
+
+Parent(i) = (i-1)//2
+Left(i)   = 2*i + 1
+Right(i)  = 2*i + 2</div>
+        <pre><code><span class="keyword">def</span> <span class="func">heap_sort</span>(<span class="param">arr</span>):
+    n = <span class="builtin">len</span>(arr)
+    <span class="comment"># Build max-heap (start from last non-leaf)</span>
+    <span class="keyword">for</span> i <span class="keyword">in</span> <span class="builtin">range</span>(n // <span class="number">2</span> - <span class="number">1</span>, -<span class="number">1</span>, -<span class="number">1</span>):
+        heapify(arr, n, i)
+    <span class="comment"># Extract max one by one</span>
+    <span class="keyword">for</span> i <span class="keyword">in</span> <span class="builtin">range</span>(n - <span class="number">1</span>, <span class="number">0</span>, -<span class="number">1</span>):
+        arr[<span class="number">0</span>], arr[i] = arr[i], arr[<span class="number">0</span>]  <span class="comment"># swap max to end</span>
+        heapify(arr, i, <span class="number">0</span>)
+
+<span class="keyword">def</span> <span class="func">heapify</span>(<span class="param">arr</span>, <span class="param">n</span>, <span class="param">i</span>):
+    largest = i
+    left = <span class="number">2</span> * i + <span class="number">1</span>
+    right = <span class="number">2</span> * i + <span class="number">2</span>
+    <span class="keyword">if</span> left < n <span class="keyword">and</span> arr[left] > arr[largest]:
+        largest = left
+    <span class="keyword">if</span> right < n <span class="keyword">and</span> arr[right] > arr[largest]:
+        largest = right
+    <span class="keyword">if</span> largest != i:
+        arr[i], arr[largest] = arr[largest], arr[i]
+        heapify(arr, n, largest)</code></pre>
+        <div class="complexity">
+          <div class="complexity-item"><div class="complexity-label">All Cases</div><div class="complexity-val">O(n log n)</div></div>
+          <div class="complexity-item"><div class="complexity-label">Space</div><div class="complexity-val">O(1)</div></div>
+        </div>
+        <div class="insight"><strong>Key:</strong> Guaranteed O(n log n) AND O(1) space. Use Python's <code>heapq</code> module for min-heap. For max-heap, negate values.</div>
+        <div class="warn"><strong>Python shortcut:</strong> <code>heapq.nlargest(k, arr)</code> and <code>heapq.nsmallest(k, arr)</code> for Top-K problems.</div>
+      </div></div>
+    </div>
+
+    <!-- Counting Sort -->
+    <div class="topic-card" data-search="counting sort integer range linear non-comparison">
+      <div class="topic-header">
+        <span class="topic-title">Counting Sort</span>
+        <div><span class="badge badge-easy">Easy</span><span class="badge badge-stable">Stable</span><span class="badge badge-pattern">Non-comparison</span></div>
+      </div>
+      <div class="topic-subtitle">Count occurrences of each value, then reconstruct sorted array. Only for integers with known range.</div>
+      <div class="expand-hint">click to expand</div>
+      <div class="topic-expand"><div class="topic-expand-inner">
+        <div class="ascii-diagram">Array: [4, 2, 2, 8, 3, 3, 1]   range: 0-8
+
+Count:  idx: 0  1  2  3  4  5  6  7  8
+        val: 0  1  2  2  1  0  0  0  1
+
+Output: [1, 2, 2, 3, 3, 4, 8]  ✓</div>
+        <pre><code><span class="keyword">def</span> <span class="func">counting_sort</span>(<span class="param">arr</span>):
+    <span class="keyword">if not</span> arr:
+        <span class="keyword">return</span> arr
+    max_val = <span class="builtin">max</span>(arr)
+    count = [<span class="number">0</span>] * (max_val + <span class="number">1</span>)
+    <span class="keyword">for</span> num <span class="keyword">in</span> arr:
+        count[num] += <span class="number">1</span>
+    result = []
+    <span class="keyword">for</span> i, c <span class="keyword">in</span> <span class="builtin">enumerate</span>(count):
+        result.extend([i] * c)
+    <span class="keyword">return</span> result</code></pre>
+        <div class="complexity">
+          <div class="complexity-item"><div class="complexity-label">Time</div><div class="complexity-val">O(n + k)</div></div>
+          <div class="complexity-item"><div class="complexity-label">Space</div><div class="complexity-val">O(k)</div></div>
+        </div>
+        <div class="insight"><strong>Key:</strong> Beats O(n log n) when k (range) is small. Not comparison-based. Great for ages, scores, small enums.</div>
+      </div></div>
+    </div>
+
+  </section>
+
+  <!-- ========== SEARCHING ========== -->
+  <section class="section" id="searching">
+    <div class="section-divider"></div>
+    <div class="section-header">
+      <h2>Search Algorithms</h2>
+      <p>Finding elements efficiently — from linear to binary and beyond</p>
+    </div>
+
+    <!-- Linear Search -->
+    <div class="topic-card" data-search="linear search sequential scan unsorted">
+      <div class="topic-header">
+        <span class="topic-title">Linear Search</span>
+        <div><span class="badge badge-easy">Easy</span><span class="badge badge-pattern">O(n)</span></div>
+      </div>
+      <div class="topic-subtitle">Check every element one by one. Works on unsorted arrays.</div>
+      <div class="expand-hint">click to expand</div>
+      <div class="topic-expand"><div class="topic-expand-inner">
+        <pre><code><span class="keyword">def</span> <span class="func">linear_search</span>(<span class="param">arr</span>, <span class="param">target</span>):
+    <span class="keyword">for</span> i, val <span class="keyword">in</span> <span class="builtin">enumerate</span>(arr):
+        <span class="keyword">if</span> val == target:
+            <span class="keyword">return</span> i
+    <span class="keyword">return</span> -<span class="number">1</span></code></pre>
+        <div class="complexity">
+          <div class="complexity-item"><div class="complexity-label">Best</div><div class="complexity-val">O(1)</div></div>
+          <div class="complexity-item"><div class="complexity-label">Worst</div><div class="complexity-val">O(n)</div></div>
+          <div class="complexity-item"><div class="complexity-label">Space</div><div class="complexity-val">O(1)</div></div>
+        </div>
+        <div class="insight"><strong>Key:</strong> Only option for unsorted data. Use <code>in</code> operator in Python: <code>target in arr</code>.</div>
+      </div></div>
+    </div>
+
+    <!-- Binary Search -->
+    <div class="topic-card" data-search="binary search sorted halve logarithmic">
+      <div class="topic-header">
+        <span class="topic-title">Binary Search</span>
+        <div><span class="badge badge-easy">Easy</span><span class="badge badge-pattern">O(log n)</span></div>
+      </div>
+      <div class="topic-subtitle">Sorted array required. Compare middle element, eliminate half each time.</div>
+      <div class="expand-hint">click to expand</div>
+      <div class="topic-expand"><div class="topic-expand-inner">
+        <div class="ascii-diagram">Find 23 in [2, 5, 8, 12, 16, 23, 38, 56, 72, 91]
+
+Step 1: left=0, right=9, mid=4 → arr[4]=16 < 23 → left=5
+Step 2: left=5, right=9, mid=7 → arr[7]=56 > 23 → right=6
+Step 3: left=5, right=6, mid=5 → arr[5]=23 = 23 → Found at index 5!</div>
+        <pre><code><span class="keyword">def</span> <span class="func">binary_search</span>(<span class="param">arr</span>, <span class="param">target</span>):
+    left, right = <span class="number">0</span>, <span class="builtin">len</span>(arr) - <span class="number">1</span>
+    <span class="keyword">while</span> left <= right:
+        mid = (left + right) // <span class="number">2</span>
+        <span class="keyword">if</span> arr[mid] == target:
+            <span class="keyword">return</span> mid
+        <span class="keyword">elif</span> arr[mid] < target:
+            left = mid + <span class="number">1</span>
+        <span class="keyword">else</span>:
+            right = mid - <span class="number">1</span>
+    <span class="keyword">return</span> -<span class="number">1</span>
+
+<span class="comment"># Python built-in</span>
+<span class="keyword">import</span> bisect
+idx = bisect.bisect_left(arr, target)  <span class="comment"># insertion point</span></code></pre>
+        <div class="complexity">
+          <div class="complexity-item"><div class="complexity-label">Time</div><div class="complexity-val">O(log n)</div></div>
+          <div class="complexity-item"><div class="complexity-label">Space</div><div class="complexity-val">O(1)</div></div>
+        </div>
+        <div class="insight"><strong>Key:</strong> Use <code>left &lt;= right</code> (not &lt;). Use <code>//</code> for integer division. Array MUST be sorted.</div>
+      </div></div>
+    </div>
+
+    <!-- Binary Search Variations -->
+    <div class="topic-card" data-search="binary search first last occurrence rotated array peak">
+      <div class="topic-header">
+        <span class="topic-title">Binary Search Variations</span>
+        <div><span class="badge badge-medium">Medium</span><span class="badge badge-pattern">Must Know</span></div>
+      </div>
+      <div class="topic-subtitle">First/last occurrence, search in rotated array, find peak element.</div>
+      <div class="expand-hint">click to expand</div>
+      <div class="topic-expand"><div class="topic-expand-inner">
+        <div class="sub-heading">Find First Occurrence</div>
+        <pre><code><span class="keyword">def</span> <span class="func">first_occurrence</span>(<span class="param">arr</span>, <span class="param">target</span>):
+    left, right = <span class="number">0</span>, <span class="builtin">len</span>(arr) - <span class="number">1</span>
+    result = -<span class="number">1</span>
+    <span class="keyword">while</span> left <= right:
+        mid = (left + right) // <span class="number">2</span>
+        <span class="keyword">if</span> arr[mid] == target:
+            result = mid       <span class="comment"># save and keep searching left</span>
+            right = mid - <span class="number">1</span>
+        <span class="keyword">elif</span> arr[mid] < target:
+            left = mid + <span class="number">1</span>
+        <span class="keyword">else</span>:
+            right = mid - <span class="number">1</span>
+    <span class="keyword">return</span> result</code></pre>
+        <div class="sub-heading">Search in Rotated Sorted Array</div>
+        <pre><code><span class="keyword">def</span> <span class="func">search_rotated</span>(<span class="param">nums</span>, <span class="param">target</span>):
+    left, right = <span class="number">0</span>, <span class="builtin">len</span>(nums) - <span class="number">1</span>
+    <span class="keyword">while</span> left <= right:
+        mid = (left + right) // <span class="number">2</span>
+        <span class="keyword">if</span> nums[mid] == target:
+            <span class="keyword">return</span> mid
+        <span class="keyword">if</span> nums[left] <= nums[mid]:     <span class="comment"># left half sorted</span>
+            <span class="keyword">if</span> nums[left] <= target < nums[mid]:
+                right = mid - <span class="number">1</span>
+            <span class="keyword">else</span>:
+                left = mid + <span class="number">1</span>
+        <span class="keyword">else</span>:                            <span class="comment"># right half sorted</span>
+            <span class="keyword">if</span> nums[mid] < target <= nums[right]:
+                left = mid + <span class="number">1</span>
+            <span class="keyword">else</span>:
+                right = mid - <span class="number">1</span>
+    <span class="keyword">return</span> -<span class="number">1</span></code></pre>
+        <div class="sub-heading">Find Peak Element</div>
+        <pre><code><span class="keyword">def</span> <span class="func">find_peak</span>(<span class="param">nums</span>):
+    left, right = <span class="number">0</span>, <span class="builtin">len</span>(nums) - <span class="number">1</span>
+    <span class="keyword">while</span> left < right:
+        mid = (left + right) // <span class="number">2</span>
+        <span class="keyword">if</span> nums[mid] < nums[mid + <span class="number">1</span>]:
+            left = mid + <span class="number">1</span>       <span class="comment"># peak is to the right</span>
+        <span class="keyword">else</span>:
+            right = mid           <span class="comment"># peak is mid or left</span>
+    <span class="keyword">return</span> left</code></pre>
+        <div class="insight"><strong>Key:</strong> All O(log n). The trick is identifying which half is sorted/valid and narrowing accordingly.</div>
+      </div></div>
+    </div>
+
+    <!-- DFS & BFS -->
+    <div class="topic-card" data-search="depth first search breadth first search graph traversal dfs bfs">
+      <div class="topic-header">
+        <span class="topic-title">DFS vs BFS (Graph/Tree Search)</span>
+        <div><span class="badge badge-medium">Medium</span><span class="badge badge-pattern">Traversal</span></div>
+      </div>
+      <div class="topic-subtitle">DFS goes deep (stack/recursion), BFS goes wide (queue). Choose based on problem.</div>
+      <div class="expand-hint">click to expand</div>
+      <div class="topic-expand"><div class="topic-expand-inner">
+        <div class="ascii-diagram">         1
+        / \
+       2   3        DFS order: 1, 2, 4, 5, 3, 6, 7  (go deep first)
+      / \ / \       BFS order: 1, 2, 3, 4, 5, 6, 7  (level by level)
+     4  5 6  7</div>
+        <div class="side-grid">
+          <div>
+            <div class="sub-heading">DFS (Stack / Recursion)</div>
+            <pre><code><span class="comment"># Recursive</span>
+<span class="keyword">def</span> <span class="func">dfs</span>(<span class="param">node</span>, <span class="param">visited</span>):
+    <span class="keyword">if not</span> node <span class="keyword">or</span> node <span class="keyword">in</span> visited:
+        <span class="keyword">return</span>
+    visited.add(node)
+    <span class="builtin">print</span>(node.val)
+    dfs(node.left, visited)
+    dfs(node.right, visited)
+
+<span class="comment"># Iterative (stack)</span>
+<span class="keyword">def</span> <span class="func">dfs_iter</span>(<span class="param">root</span>):
+    stack = [root]
+    <span class="keyword">while</span> stack:
+        node = stack.pop()
+        <span class="builtin">print</span>(node.val)
+        <span class="keyword">if</span> node.right:
+            stack.append(node.right)
+        <span class="keyword">if</span> node.left:
+            stack.append(node.left)</code></pre>
+          </div>
+          <div>
+            <div class="sub-heading">BFS (Queue)</div>
+            <pre><code><span class="keyword">from</span> collections <span class="keyword">import</span> deque
+
+<span class="keyword">def</span> <span class="func">bfs</span>(<span class="param">root</span>):
+    queue = deque([root])
+    <span class="keyword">while</span> queue:
+        node = queue.popleft()
+        <span class="builtin">print</span>(node.val)
+        <span class="keyword">if</span> node.left:
+            queue.append(node.left)
+        <span class="keyword">if</span> node.right:
+            queue.append(node.right)
+
+<span class="comment"># BFS with levels</span>
+<span class="keyword">def</span> <span class="func">bfs_levels</span>(<span class="param">root</span>):
+    queue = deque([root])
+    <span class="keyword">while</span> queue:
+        level_size = <span class="builtin">len</span>(queue)
+        <span class="keyword">for</span> _ <span class="keyword">in</span> <span class="builtin">range</span>(level_size):
+            node = queue.popleft()
+            <span class="comment"># process node</span>
+            <span class="keyword">if</span> node.left: queue.append(node.left)
+            <span class="keyword">if</span> node.right: queue.append(node.right)</code></pre>
+          </div>
+        </div>
+        <div style="overflow-x: auto; margin-top: 12px;">
+          <table class="cmp-table">
+            <thead><tr><th>Feature</th><th>DFS</th><th>BFS</th></tr></thead>
+            <tbody>
+              <tr><td>Data structure</td><td>Stack / Recursion</td><td>Queue (deque)</td></tr>
+              <tr><td>Space</td><td>O(h) height</td><td>O(w) width</td></tr>
+              <tr><td>Use for</td><td>Path finding, cycle detection, topological sort</td><td>Shortest path, level-order, nearest neighbor</td></tr>
+              <tr><td>Memory</td><td>Better for deep, narrow graphs</td><td>Better for shallow, wide graphs</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="insight"><strong>Key:</strong> BFS finds shortest path in unweighted graphs. DFS is simpler to implement recursively. Use <code>deque</code> for BFS (O(1) popleft).</div>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- ========== LINKED LISTS ========== -->
+  <section class="section" id="linked-lists">
+    <div class="section-divider"></div>
+    <div class="section-header">
+      <h2>Linked Lists</h2>
+      <p>Node-based data structures — master the pointer manipulation patterns</p>
+    </div>
+
+    <!-- Node Definition & Basics -->
+    <div class="topic-card" data-search="linked list node singly doubly definition create traverse">
+      <div class="topic-header">
+        <span class="topic-title">Node Definition & Traversal</span>
+        <div><span class="badge badge-easy">Easy</span><span class="badge badge-pattern">Foundation</span></div>
+      </div>
+      <div class="topic-subtitle">Singly and doubly linked list node classes, creation, and traversal.</div>
+      <div class="expand-hint">click to expand</div>
+      <div class="topic-expand"><div class="topic-expand-inner">
+        <div class="ascii-diagram">Singly Linked:  [1] → [2] → [3] → [4] → None
+                        ↑ head
+
+Doubly Linked:  None ← [1] ⇄ [2] ⇄ [3] ⇄ [4] → None
+                        ↑ head                  ↑ tail</div>
+        <div class="side-grid">
+          <div>
+            <div class="sub-heading">Singly Linked List</div>
+            <pre><code><span class="keyword">class</span> <span class="func">ListNode</span>:
+    <span class="keyword">def</span> <span class="func">__init__</span>(<span class="param">self</span>, <span class="param">val</span>=<span class="number">0</span>, <span class="param">next</span>=<span class="builtin">None</span>):
+        self.val = val
+        self.next = next
+
+<span class="comment"># Create: 1 → 2 → 3</span>
+head = ListNode(<span class="number">1</span>, ListNode(<span class="number">2</span>, ListNode(<span class="number">3</span>)))
+
+<span class="comment"># Traverse</span>
+current = head
+<span class="keyword">while</span> current:
+    <span class="builtin">print</span>(current.val)
+    current = current.next</code></pre>
+          </div>
+          <div>
+            <div class="sub-heading">Doubly Linked List</div>
+            <pre><code><span class="keyword">class</span> <span class="func">DListNode</span>:
+    <span class="keyword">def</span> <span class="func">__init__</span>(<span class="param">self</span>, <span class="param">val</span>=<span class="number">0</span>):
+        self.val = val
+        self.prev = <span class="builtin">None</span>
+        self.next = <span class="builtin">None</span>
+
+<span class="comment"># Insert after a node</span>
+<span class="keyword">def</span> <span class="func">insert_after</span>(<span class="param">node</span>, <span class="param">val</span>):
+    new = DListNode(val)
+    new.next = node.next
+    new.prev = node
+    <span class="keyword">if</span> node.next:
+        node.next.prev = new
+    node.next = new</code></pre>
+          </div>
+        </div>
+        <div style="overflow-x: auto; margin-top: 12px;">
+          <table class="cmp-table">
+            <thead><tr><th>Operation</th><th>Array</th><th>Linked List</th></tr></thead>
+            <tbody>
+              <tr><td>Access by index</td><td class="val-best">O(1)</td><td class="val-worst">O(n)</td></tr>
+              <tr><td>Insert at head</td><td class="val-worst">O(n)</td><td class="val-best">O(1)</td></tr>
+              <tr><td>Insert at tail</td><td class="val-best">O(1)*</td><td class="val-best">O(1)**</td></tr>
+              <tr><td>Delete by value</td><td class="val-worst">O(n)</td><td class="val-worst">O(n)</td></tr>
+              <tr><td>Search</td><td class="val-worst">O(n)</td><td class="val-worst">O(n)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="insight"><strong>Key:</strong> * amortized with dynamic array. ** O(1) only if you maintain a tail pointer.</div>
+      </div></div>
+    </div>
+
+    <!-- Reverse -->
+    <div class="topic-card" data-search="reverse linked list iterative recursive">
+      <div class="topic-header">
+        <span class="topic-title">Reverse Linked List</span>
+        <div><span class="badge badge-easy">Easy</span><span class="badge badge-pattern">3-Pointer</span></div>
+      </div>
+      <div class="topic-subtitle">The #1 most asked linked list question. Know both iterative and recursive.</div>
+      <div class="expand-hint">click to expand</div>
+      <div class="topic-expand"><div class="topic-expand-inner">
+        <div class="ascii-diagram">Before: [1] → [2] → [3] → [4] → None
+After:  None ← [1] ← [2] ← [3] ← [4]
+                                    ↑ new head
+
+Step-by-step (iterative):
+  prev=None, curr=1    →  1.next = None,   prev=1, curr=2
+  prev=1,    curr=2    →  2.next = 1,      prev=2, curr=3
+  prev=2,    curr=3    →  3.next = 2,      prev=3, curr=4
+  prev=3,    curr=4    →  4.next = 3,      prev=4, curr=None → return prev(4)</div>
+        <div class="side-grid">
+          <div>
+            <div class="sub-heading">Iterative (preferred)</div>
+            <pre><code><span class="keyword">def</span> <span class="func">reverse</span>(<span class="param">head</span>):
+    prev = <span class="builtin">None</span>
+    curr = head
+    <span class="keyword">while</span> curr:
+        nxt = curr.next
+        curr.next = prev
+        prev = curr
+        curr = nxt
+    <span class="keyword">return</span> prev</code></pre>
+          </div>
+          <div>
+            <div class="sub-heading">Recursive</div>
+            <pre><code><span class="keyword">def</span> <span class="func">reverse_rec</span>(<span class="param">head</span>):
+    <span class="keyword">if not</span> head <span class="keyword">or not</span> head.next:
+        <span class="keyword">return</span> head
+    new_head = reverse_rec(head.next)
+    head.next.next = head
+    head.next = <span class="builtin">None</span>
+    <span class="keyword">return</span> new_head</code></pre>
+          </div>
+        </div>
+        <div class="insight"><strong>Key:</strong> Save <code>curr.next</code> BEFORE overwriting it. Return <code>prev</code> (new head). Iterative is O(1) space.</div>
+      </div></div>
+    </div>
+
+    <!-- Detect Cycle -->
+    <div class="topic-card" data-search="detect cycle linked list floyd tortoise hare slow fast">
+      <div class="topic-header">
+        <span class="topic-title">Detect Cycle (Floyd's Algorithm)</span>
+        <div><span class="badge badge-medium">Medium</span><span class="badge badge-pattern">Fast & Slow Pointers</span></div>
+      </div>
+      <div class="topic-subtitle">Two pointers — slow moves 1 step, fast moves 2 steps. If they meet, there's a cycle.</div>
+      <div class="expand-hint">click to expand</div>
+      <div class="topic-expand"><div class="topic-expand-inner">
+        <div class="ascii-diagram">  [1] → [2] → [3] → [4]
+                  ↑            ↓
+                  [7] ← [6] ← [5]
+
+slow: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 3 → 4
+fast: 1 → 3 → 5 → 7 → 4 → 6 → 3 → 5 → 7
+                                    ↑ they meet!</div>
+        <pre><code><span class="keyword">def</span> <span class="func">has_cycle</span>(<span class="param">head</span>):
+    slow = fast = head
+    <span class="keyword">while</span> fast <span class="keyword">and</span> fast.next:
+        slow = slow.next
+        fast = fast.next.next
+        <span class="keyword">if</span> slow == fast:
+            <span class="keyword">return</span> <span class="builtin">True</span>
+    <span class="keyword">return</span> <span class="builtin">False</span>
+
+<span class="comment"># Find WHERE the cycle starts</span>
+<span class="keyword">def</span> <span class="func">find_cycle_start</span>(<span class="param">head</span>):
+    slow = fast = head
+    <span class="keyword">while</span> fast <span class="keyword">and</span> fast.next:
+        slow = slow.next
+        fast = fast.next.next
+        <span class="keyword">if</span> slow == fast:
+            <span class="comment"># Reset slow to head, move both 1 step</span>
+            slow = head
+            <span class="keyword">while</span> slow != fast:
+                slow = slow.next
+                fast = fast.next
+            <span class="keyword">return</span> slow  <span class="comment"># cycle start</span>
+    <span class="keyword">return</span> <span class="builtin">None</span></code></pre>
+        <div class="complexity">
+          <div class="complexity-item"><div class="complexity-label">Time</div><div class="complexity-val">O(n)</div></div>
+          <div class="complexity-item"><div class="complexity-label">Space</div><div class="complexity-val">O(1)</div></div>
+        </div>
+        <div class="insight"><strong>Key:</strong> <code>while fast and fast.next</code> — check both to avoid null pointer. To find cycle start: reset slow to head after meeting.</div>
+      </div></div>
+    </div>
+
+    <!-- Find Middle -->
+    <div class="topic-card" data-search="find middle linked list slow fast pointer merge sort">
+      <div class="topic-header">
+        <span class="topic-title">Find Middle Node</span>
+        <div><span class="badge badge-easy">Easy</span><span class="badge badge-pattern">Fast & Slow</span></div>
+      </div>
+      <div class="topic-subtitle">Slow pointer moves 1 step, fast moves 2. When fast reaches end, slow is at middle.</div>
+      <div class="expand-hint">click to expand</div>
+      <div class="topic-expand"><div class="topic-expand-inner">
+        <pre><code><span class="keyword">def</span> <span class="func">find_middle</span>(<span class="param">head</span>):
+    slow = fast = head
+    <span class="keyword">while</span> fast <span class="keyword">and</span> fast.next:
+        slow = slow.next
+        fast = fast.next.next
+    <span class="keyword">return</span> slow   <span class="comment"># middle node</span></code></pre>
+        <div class="insight"><strong>Key:</strong> Same pattern as cycle detection. Used in merge sort for linked lists to split the list in half.</div>
+      </div></div>
+    </div>
+
+    <!-- Merge Two Sorted -->
+    <div class="topic-card" data-search="merge two sorted linked lists dummy node">
+      <div class="topic-header">
+        <span class="topic-title">Merge Two Sorted Lists</span>
+        <div><span class="badge badge-easy">Easy</span><span class="badge badge-pattern">Dummy Node</span></div>
+      </div>
+      <div class="topic-subtitle">Use a dummy node to simplify head handling. Compare and attach smaller node.</div>
+      <div class="expand-hint">click to expand</div>
+      <div class="topic-expand"><div class="topic-expand-inner">
+        <pre><code><span class="keyword">def</span> <span class="func">merge</span>(<span class="param">l1</span>, <span class="param">l2</span>):
+    dummy = ListNode(<span class="number">0</span>)
+    curr = dummy
+    <span class="keyword">while</span> l1 <span class="keyword">and</span> l2:
+        <span class="keyword">if</span> l1.val <= l2.val:
+            curr.next = l1
+            l1 = l1.next
+        <span class="keyword">else</span>:
+            curr.next = l2
+            l2 = l2.next
+        curr = curr.next
+    curr.next = l1 <span class="keyword">or</span> l2   <span class="comment"># attach remaining</span>
+    <span class="keyword">return</span> dummy.next</code></pre>
+        <div class="insight"><strong>Key:</strong> Dummy node avoids special-casing the head. <code>l1 or l2</code> picks whichever is not None.</div>
+      </div></div>
+    </div>
+
+    <!-- Remove Nth from End -->
+    <div class="topic-card" data-search="remove nth node from end two pointer gap">
+      <div class="topic-header">
+        <span class="topic-title">Remove Nth Node from End</span>
+        <div><span class="badge badge-medium">Medium</span><span class="badge badge-pattern">Two Pointers</span></div>
+      </div>
+      <div class="topic-subtitle">Move fast pointer n steps ahead, then move both. When fast hits end, slow is at the target.</div>
+      <div class="expand-hint">click to expand</div>
+      <div class="topic-expand"><div class="topic-expand-inner">
+        <div class="ascii-diagram">Remove 2nd from end:  [1] → [2] → [3] → [4] → [5]
+
+1. Advance fast by n=2:   slow→[dummy]  fast→[2]
+2. Move both until fast.next is None:
+   slow→[3]  fast→[5]
+3. Delete slow.next:  [1] → [2] → [3] → [5]</div>
+        <pre><code><span class="keyword">def</span> <span class="func">remove_nth_from_end</span>(<span class="param">head</span>, <span class="param">n</span>):
+    dummy = ListNode(<span class="number">0</span>)
+    dummy.next = head
+    fast = slow = dummy
+    <span class="comment"># Advance fast by n+1 steps</span>
+    <span class="keyword">for</span> _ <span class="keyword">in</span> <span class="builtin">range</span>(n + <span class="number">1</span>):
+        fast = fast.next
+    <span class="comment"># Move both until fast reaches end</span>
+    <span class="keyword">while</span> fast:
+        slow = slow.next
+        fast = fast.next
+    <span class="comment"># Delete the node</span>
+    slow.next = slow.next.next
+    <span class="keyword">return</span> dummy.next</code></pre>
+        <div class="insight"><strong>Key:</strong> Use dummy node to handle edge case where head is removed. Gap of n between pointers.</div>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- ========== TREES ========== -->
+  <section class="section" id="trees">
+    <div class="section-divider"></div>
+    <div class="section-header">
+      <h2>Trees</h2>
+      <p>Binary trees, BST, traversals, and common patterns</p>
+    </div>
+
+    <!-- Binary Tree Basics -->
+    <div class="topic-card" data-search="binary tree node definition terminology height depth level">
+      <div class="topic-header">
+        <span class="topic-title">Binary Tree Basics</span>
+        <div><span class="badge badge-easy">Easy</span><span class="badge badge-pattern">Foundation</span></div>
+      </div>
+      <div class="topic-subtitle">Node definition, terminology, and properties.</div>
+      <div class="expand-hint">click to expand</div>
+      <div class="topic-expand"><div class="topic-expand-inner">
+        <div class="ascii-diagram">         1          ← root (depth 0)
+        / \
+       2   3        ← depth 1
+      / \   \
+     4   5   6      ← depth 2 (leaves)
+
+Height = 2 (longest root-to-leaf path)
+Nodes at level d: up to 2^d
+Total nodes in complete tree of height h: 2^(h+1) - 1</div>
+        <pre><code><span class="keyword">class</span> <span class="func">TreeNode</span>:
+    <span class="keyword">def</span> <span class="func">__init__</span>(<span class="param">self</span>, <span class="param">val</span>=<span class="number">0</span>, <span class="param">left</span>=<span class="builtin">None</span>, <span class="param">right</span>=<span class="builtin">None</span>):
+        self.val = val
+        self.left = left
+        self.right = right
+
+<span class="comment"># Height of tree</span>
+<span class="keyword">def</span> <span class="func">height</span>(<span class="param">root</span>):
+    <span class="keyword">if not</span> root:
+        <span class="keyword">return</span> -<span class="number">1</span>
+    <span class="keyword">return</span> <span class="number">1</span> + <span class="builtin">max</span>(height(root.left), height(root.right))
+
+<span class="comment"># Count nodes</span>
+<span class="keyword">def</span> <span class="func">count</span>(<span class="param">root</span>):
+    <span class="keyword">if not</span> root:
+        <span class="keyword">return</span> <span class="number">0</span>
+    <span class="keyword">return</span> <span class="number">1</span> + count(root.left) + count(root.right)</code></pre>
+        <div class="insight"><strong>Key:</strong> Most tree problems use recursion. Base case is always <code>if not root</code>. Think: "What does this node need from its children?"</div>
+      </div></div>
+    </div>
+
+    <!-- Tree Traversals -->
+    <div class="topic-card" data-search="tree traversal inorder preorder postorder level order">
+      <div class="topic-header">
+        <span class="topic-title">Tree Traversals (4 Types)</span>
+        <div><span class="badge badge-medium">Medium</span><span class="badge badge-pattern">Must Know All 4</span></div>
+      </div>
+      <div class="topic-subtitle">Inorder (L-Root-R), Preorder (Root-L-R), Postorder (L-R-Root), Level-order (BFS).</div>
+      <div class="expand-hint">click to expand</div>
+      <div class="topic-expand"><div class="topic-expand-inner">
+        <div class="ascii-diagram">         1
+        / \
+       2   3       Inorder   (L-Root-R): 4, 2, 5, 1, 6, 3, 7
+      / \ / \      Preorder  (Root-L-R): 1, 2, 4, 5, 3, 6, 7
+     4  5 6  7     Postorder (L-R-Root): 4, 5, 2, 6, 7, 3, 1
+                   Level-order (BFS):    1, 2, 3, 4, 5, 6, 7</div>
+        <pre><code><span class="comment"># Inorder: Left → Root → Right (gives SORTED order for BST!)</span>
+<span class="keyword">def</span> <span class="func">inorder</span>(<span class="param">root</span>):
+    <span class="keyword">if not</span> root: <span class="keyword">return</span> []
+    <span class="keyword">return</span> inorder(root.left) + [root.val] + inorder(root.right)
+
+<span class="comment"># Preorder: Root → Left → Right (used to serialize/copy tree)</span>
+<span class="keyword">def</span> <span class="func">preorder</span>(<span class="param">root</span>):
+    <span class="keyword">if not</span> root: <span class="keyword">return</span> []
+    <span class="keyword">return</span> [root.val] + preorder(root.left) + preorder(root.right)
+
+<span class="comment"># Postorder: Left → Right → Root (used for deletion, eval expression)</span>
+<span class="keyword">def</span> <span class="func">postorder</span>(<span class="param">root</span>):
+    <span class="keyword">if not</span> root: <span class="keyword">return</span> []
+    <span class="keyword">return</span> postorder(root.left) + postorder(root.right) + [root.val]
+
+<span class="comment"># Level-order (BFS): level by level</span>
+<span class="keyword">from</span> collections <span class="keyword">import</span> deque
+<span class="keyword">def</span> <span class="func">level_order</span>(<span class="param">root</span>):
+    <span class="keyword">if not</span> root: <span class="keyword">return</span> []
+    result, queue = [], deque([root])
+    <span class="keyword">while</span> queue:
+        level = []
+        <span class="keyword">for</span> _ <span class="keyword">in</span> <span class="builtin">range</span>(<span class="builtin">len</span>(queue)):
+            node = queue.popleft()
+            level.append(node.val)
+            <span class="keyword">if</span> node.left: queue.append(node.left)
+            <span class="keyword">if</span> node.right: queue.append(node.right)
+        result.append(level)
+    <span class="keyword">return</span> result</code></pre>
+        <div class="warn"><strong>Mnemonic:</strong> <strong>In</strong>order = <strong>In</strong> sorted order (for BST). <strong>Pre</strong>order = root comes <strong>first</strong>. <strong>Post</strong>order = root comes <strong>last</strong>.</div>
+      </div></div>
+    </div>
+
+    <!-- BST -->
+    <div class="topic-card" data-search="binary search tree bst insert search delete validate">
+      <div class="topic-header">
+        <span class="topic-title">Binary Search Tree (BST)</span>
+        <div><span class="badge badge-medium">Medium</span><span class="badge badge-pattern">BST Property</span></div>
+      </div>
+      <div class="topic-subtitle">Left subtree &lt; root &lt; right subtree. Search, insert, validate.</div>
+      <div class="expand-hint">click to expand</div>
+      <div class="topic-expand"><div class="topic-expand-inner">
+        <div class="ascii-diagram">BST Property:         Valid BST:      Invalid BST:
+all left < root          8               8
+all right > root        / \             / \
+                       3   10          3   10
+                      / \    \        / \    \
+                     1   6   14      1   6   14
+                        / \             / \
+                       4   7           4   12  ← 12 > 8, wrong side!</div>
+        <pre><code><span class="comment"># Search in BST - O(log n) average</span>
+<span class="keyword">def</span> <span class="func">search</span>(<span class="param">root</span>, <span class="param">target</span>):
+    <span class="keyword">if not</span> root <span class="keyword">or</span> root.val == target:
+        <span class="keyword">return</span> root
+    <span class="keyword">if</span> target < root.val:
+        <span class="keyword">return</span> search(root.left, target)
+    <span class="keyword">return</span> search(root.right, target)
+
+<span class="comment"># Insert in BST</span>
+<span class="keyword">def</span> <span class="func">insert</span>(<span class="param">root</span>, <span class="param">val</span>):
+    <span class="keyword">if not</span> root:
+        <span class="keyword">return</span> TreeNode(val)
+    <span class="keyword">if</span> val < root.val:
+        root.left = insert(root.left, val)
+    <span class="keyword">else</span>:
+        root.right = insert(root.right, val)
+    <span class="keyword">return</span> root
+
+<span class="comment"># Validate BST (tricky! must pass min/max bounds)</span>
+<span class="keyword">def</span> <span class="func">is_valid_bst</span>(<span class="param">root</span>, <span class="param">lo</span>=<span class="builtin">float</span>(<span class="string">'-inf'</span>), <span class="param">hi</span>=<span class="builtin">float</span>(<span class="string">'inf'</span>)):
+    <span class="keyword">if not</span> root:
+        <span class="keyword">return</span> <span class="builtin">True</span>
+    <span class="keyword">if</span> root.val <= lo <span class="keyword">or</span> root.val >= hi:
+        <span class="keyword">return</span> <span class="builtin">False</span>
+    <span class="keyword">return</span> (is_valid_bst(root.left, lo, root.val) <span class="keyword">and</span>
+            is_valid_bst(root.right, root.val, hi))</code></pre>
+        <div class="complexity">
+          <div class="complexity-item"><div class="complexity-label">Search/Insert</div><div class="complexity-val">O(log n) avg</div></div>
+          <div class="complexity-item"><div class="complexity-label">Worst (skewed)</div><div class="complexity-val">O(n)</div></div>
+        </div>
+        <div class="insight"><strong>Key:</strong> Validate BST needs min/max bounds, not just comparing parent-child. Inorder traversal of BST gives sorted order.</div>
+      </div></div>
+    </div>
+
+    <!-- Common Tree Problems -->
+    <div class="topic-card" data-search="max depth symmetric tree invert lowest common ancestor path sum">
+      <div class="topic-header">
+        <span class="topic-title">Classic Tree Problems</span>
+        <div><span class="badge badge-medium">Medium</span><span class="badge badge-pattern">Top Interview Questions</span></div>
+      </div>
+      <div class="topic-subtitle">Max depth, symmetric tree, invert tree, LCA, path sum — all follow the same recursive pattern.</div>
+      <div class="expand-hint">click to expand</div>
+      <div class="topic-expand"><div class="topic-expand-inner">
+        <pre><code><span class="comment"># Max Depth</span>
+<span class="keyword">def</span> <span class="func">max_depth</span>(<span class="param">root</span>):
+    <span class="keyword">if not</span> root: <span class="keyword">return</span> <span class="number">0</span>
+    <span class="keyword">return</span> <span class="number">1</span> + <span class="builtin">max</span>(max_depth(root.left), max_depth(root.right))
+
+<span class="comment"># Invert Tree (mirror)</span>
+<span class="keyword">def</span> <span class="func">invert</span>(<span class="param">root</span>):
+    <span class="keyword">if not</span> root: <span class="keyword">return</span> <span class="builtin">None</span>
+    root.left, root.right = invert(root.right), invert(root.left)
+    <span class="keyword">return</span> root
+
+<span class="comment"># Is Symmetric</span>
+<span class="keyword">def</span> <span class="func">is_symmetric</span>(<span class="param">root</span>):
+    <span class="keyword">def</span> <span class="func">mirror</span>(<span class="param">l</span>, <span class="param">r</span>):
+        <span class="keyword">if not</span> l <span class="keyword">and not</span> r: <span class="keyword">return</span> <span class="builtin">True</span>
+        <span class="keyword">if not</span> l <span class="keyword">or not</span> r: <span class="keyword">return</span> <span class="builtin">False</span>
+        <span class="keyword">return</span> l.val == r.val <span class="keyword">and</span> mirror(l.left, r.right) <span class="keyword">and</span> mirror(l.right, r.left)
+    <span class="keyword">return</span> mirror(root, root)
+
+<span class="comment"># Lowest Common Ancestor</span>
+<span class="keyword">def</span> <span class="func">lca</span>(<span class="param">root</span>, <span class="param">p</span>, <span class="param">q</span>):
+    <span class="keyword">if not</span> root <span class="keyword">or</span> root == p <span class="keyword">or</span> root == q:
+        <span class="keyword">return</span> root
+    left = lca(root.left, p, q)
+    right = lca(root.right, p, q)
+    <span class="keyword">if</span> left <span class="keyword">and</span> right: <span class="keyword">return</span> root   <span class="comment"># p and q on different sides</span>
+    <span class="keyword">return</span> left <span class="keyword">or</span> right
+
+<span class="comment"># Path Sum (root to leaf == target)</span>
+<span class="keyword">def</span> <span class="func">has_path_sum</span>(<span class="param">root</span>, <span class="param">target</span>):
+    <span class="keyword">if not</span> root: <span class="keyword">return</span> <span class="builtin">False</span>
+    <span class="keyword">if not</span> root.left <span class="keyword">and not</span> root.right:  <span class="comment"># leaf</span>
+        <span class="keyword">return</span> root.val == target
+    <span class="keyword">return</span> (has_path_sum(root.left, target - root.val) <span class="keyword">or</span>
+            has_path_sum(root.right, target - root.val))</code></pre>
+        <div class="insight"><strong>Key:</strong> Tree recursion pattern: (1) base case <code>if not root</code>, (2) process current node, (3) recurse on children, (4) combine results.</div>
+      </div></div>
+    </div>
+
+    <!-- Heap / Priority Queue -->
+    <div class="topic-card" data-search="heap priority queue min max heapq top k kth largest">
+      <div class="topic-header">
+        <span class="topic-title">Heap / Priority Queue</span>
+        <div><span class="badge badge-medium">Medium</span><span class="badge badge-pattern">Top-K Pattern</span></div>
+      </div>
+      <div class="topic-subtitle">Complete binary tree with heap property. Python's heapq is a min-heap.</div>
+      <div class="expand-hint">click to expand</div>
+      <div class="topic-expand"><div class="topic-expand-inner">
+        <div class="ascii-diagram">Min-Heap:        Max-Heap:
+     1               9
+    / \             / \
+   3   5           7   8
+  / \             / \
+ 7   8           3   5
+
+Parent ≤ children    Parent ≥ children</div>
+        <pre><code><span class="keyword">import</span> heapq
+
+<span class="comment"># Min-Heap operations</span>
+h = []
+heapq.heappush(h, <span class="number">5</span>)       <span class="comment"># push</span>
+heapq.heappush(h, <span class="number">3</span>)
+heapq.heappush(h, <span class="number">7</span>)
+smallest = heapq.heappop(h) <span class="comment"># pop smallest → 3</span>
+peek = h[<span class="number">0</span>]                 <span class="comment"># peek without removing → 5</span>
+
+<span class="comment"># Max-Heap trick: negate values</span>
+heapq.heappush(h, -val)     <span class="comment"># push negative</span>
+max_val = -heapq.heappop(h) <span class="comment"># pop and negate</span>
+
+<span class="comment"># Top K Largest — O(n log k)</span>
+<span class="keyword">def</span> <span class="func">top_k_largest</span>(<span class="param">nums</span>, <span class="param">k</span>):
+    <span class="keyword">return</span> heapq.nlargest(k, nums)
+
+<span class="comment"># Kth Largest Element</span>
+<span class="keyword">def</span> <span class="func">kth_largest</span>(<span class="param">nums</span>, <span class="param">k</span>):
+    min_heap = nums[:k]
+    heapq.heapify(min_heap)    <span class="comment"># O(k)</span>
+    <span class="keyword">for</span> num <span class="keyword">in</span> nums[k:]:
+        <span class="keyword">if</span> num > min_heap[<span class="number">0</span>]:
+            heapq.heapreplace(min_heap, num)  <span class="comment"># pop+push</span>
+    <span class="keyword">return</span> min_heap[<span class="number">0</span>]</code></pre>
+        <div class="complexity">
+          <div class="complexity-item"><div class="complexity-label">Push/Pop</div><div class="complexity-val">O(log n)</div></div>
+          <div class="complexity-item"><div class="complexity-label">Peek</div><div class="complexity-val">O(1)</div></div>
+          <div class="complexity-item"><div class="complexity-label">Heapify</div><div class="complexity-val">O(n)</div></div>
+        </div>
+        <div class="insight"><strong>Key:</strong> Use min-heap of size k for "Top K largest". Use max-heap (negated) for "Top K smallest". <code>heapq.heapify()</code> is O(n), not O(n log n).</div>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- ========== MATRICES ========== -->
+  <section class="section" id="matrices">
+    <div class="section-divider"></div>
+    <div class="section-header">
+      <h2>Matrices (2D Arrays)</h2>
+      <p>Grid traversal, rotation, spiral, and search patterns</p>
+    </div>
+
+    <!-- Matrix Basics -->
+    <div class="topic-card" data-search="matrix 2d array create traverse row column">
+      <div class="topic-header">
+        <span class="topic-title">Matrix Basics & Traversal</span>
+        <div><span class="badge badge-easy">Easy</span><span class="badge badge-pattern">Foundation</span></div>
+      </div>
+      <div class="topic-subtitle">Create, access, traverse, and get neighbors in a 2D grid.</div>
+      <div class="expand-hint">click to expand</div>
+      <div class="topic-expand"><div class="topic-expand-inner">
+        <div class="ascii-diagram">Matrix[row][col]:       Directions (4-way):
+  col→ 0   1   2            (-1,0) up
+row  ┌───┬───┬───┐              ↑
+ 0   │ 1 │ 2 │ 3 │   (0,-1)← (r,c) →(0,+1)
+     ├───┼───┼───┤              ↓
+ 1   │ 4 │ 5 │ 6 │         (+1,0) down
+     ├───┼───┼───┤
+ 2   │ 7 │ 8 │ 9 │   8 directions: add diagonals
+     └───┴───┴───┘   (-1,-1) (-1,+1) (+1,-1) (+1,+1)</div>
+        <pre><code><span class="comment"># Create m×n matrix</span>
+rows, cols = <span class="number">3</span>, <span class="number">4</span>
+matrix = [[<span class="number">0</span>] * cols <span class="keyword">for</span> _ <span class="keyword">in</span> <span class="builtin">range</span>(rows)]
+<span class="comment"># WRONG: [[0]*cols]*rows  ← all rows share same reference!</span>
+
+<span class="comment"># Get dimensions</span>
+rows = <span class="builtin">len</span>(matrix)
+cols = <span class="builtin">len</span>(matrix[<span class="number">0</span>])
+
+<span class="comment"># 4-directional neighbors</span>
+directions = [(-<span class="number">1</span>,<span class="number">0</span>), (<span class="number">1</span>,<span class="number">0</span>), (<span class="number">0</span>,-<span class="number">1</span>), (<span class="number">0</span>,<span class="number">1</span>)]  <span class="comment"># up,down,left,right</span>
+<span class="keyword">for</span> dr, dc <span class="keyword">in</span> directions:
+    nr, nc = r + dr, c + dc
+    <span class="keyword">if</span> <span class="number">0</span> <= nr < rows <span class="keyword">and</span> <span class="number">0</span> <= nc < cols:
+        <span class="comment"># valid neighbor at (nr, nc)</span>
+
+<span class="comment"># Traverse all cells</span>
+<span class="keyword">for</span> r <span class="keyword">in</span> <span class="builtin">range</span>(rows):
+    <span class="keyword">for</span> c <span class="keyword">in</span> <span class="builtin">range</span>(cols):
+        val = matrix[r][c]</code></pre>
+        <div class="warn"><strong>Gotcha:</strong> <code>[[0]*n]*m</code> creates m references to the SAME list. Always use list comprehension for 2D arrays.</div>
+      </div></div>
+    </div>
+
+    <!-- Matrix DFS / BFS (Islands) -->
+    <div class="topic-card" data-search="matrix dfs bfs flood fill number of islands grid">
+      <div class="topic-header">
+        <span class="topic-title">Grid DFS / BFS (Number of Islands)</span>
+        <div><span class="badge badge-medium">Medium</span><span class="badge badge-pattern">Flood Fill</span></div>
+      </div>
+      <div class="topic-subtitle">Connected component counting on a grid. DFS to "sink" visited cells.</div>
+      <div class="expand-hint">click to expand</div>
+      <div class="topic-expand"><div class="topic-expand-inner">
+        <div class="ascii-diagram">Grid:              After DFS from (0,0):
+1 1 0 0 0          0 0 0 0 0    ← island 1 sunk
+1 1 0 0 0          0 0 0 0 0
+0 0 1 0 0          0 0 1 0 0    ← island 2 found
+0 0 0 1 1          0 0 0 1 1    ← island 3 found
+
+Answer: 3 islands</div>
+        <pre><code><span class="keyword">def</span> <span class="func">num_islands</span>(<span class="param">grid</span>):
+    <span class="keyword">if not</span> grid: <span class="keyword">return</span> <span class="number">0</span>
+    rows, cols = <span class="builtin">len</span>(grid), <span class="builtin">len</span>(grid[<span class="number">0</span>])
+    count = <span class="number">0</span>
+
+    <span class="keyword">def</span> <span class="func">dfs</span>(<span class="param">r</span>, <span class="param">c</span>):
+        <span class="keyword">if</span> r < <span class="number">0</span> <span class="keyword">or</span> r >= rows <span class="keyword">or</span> c < <span class="number">0</span> <span class="keyword">or</span> c >= cols <span class="keyword">or</span> grid[r][c] != <span class="string">'1'</span>:
+            <span class="keyword">return</span>
+        grid[r][c] = <span class="string">'0'</span>       <span class="comment"># mark visited</span>
+        dfs(r-<span class="number">1</span>, c)            <span class="comment"># up</span>
+        dfs(r+<span class="number">1</span>, c)            <span class="comment"># down</span>
+        dfs(r, c-<span class="number">1</span>)            <span class="comment"># left</span>
+        dfs(r, c+<span class="number">1</span>)            <span class="comment"># right</span>
+
+    <span class="keyword">for</span> r <span class="keyword">in</span> <span class="builtin">range</span>(rows):
+        <span class="keyword">for</span> c <span class="keyword">in</span> <span class="builtin">range</span>(cols):
+            <span class="keyword">if</span> grid[r][c] == <span class="string">'1'</span>:
+                count += <span class="number">1</span>
+                dfs(r, c)
+    <span class="keyword">return</span> count</code></pre>
+        <div class="insight"><strong>Key:</strong> Mark visited by modifying grid (no extra space). Bounds check FIRST in DFS. Same pattern for flood fill, max area, perimeter.</div>
+      </div></div>
+    </div>
+
+    <!-- Rotate Matrix -->
+    <div class="topic-card" data-search="rotate matrix 90 degrees transpose reverse clockwise">
+      <div class="topic-header">
+        <span class="topic-title">Rotate Matrix 90&deg;</span>
+        <div><span class="badge badge-medium">Medium</span><span class="badge badge-pattern">Transpose + Reverse</span></div>
+      </div>
+      <div class="topic-subtitle">Clockwise: transpose then reverse each row. Counter-clockwise: reverse then transpose.</div>
+      <div class="expand-hint">click to expand</div>
+      <div class="topic-expand"><div class="topic-expand-inner">
+        <div class="ascii-diagram">Original:    Transpose:    Reverse rows:
+1 2 3        1 4 7         7 4 1
+4 5 6   →    2 5 8    →    8 5 2    ← 90° clockwise!
+7 8 9        3 6 9         9 6 3</div>
+        <pre><code><span class="comment"># Rotate 90° clockwise (in-place)</span>
+<span class="keyword">def</span> <span class="func">rotate</span>(<span class="param">matrix</span>):
+    n = <span class="builtin">len</span>(matrix)
+    <span class="comment"># Step 1: Transpose (swap rows and columns)</span>
+    <span class="keyword">for</span> i <span class="keyword">in</span> <span class="builtin">range</span>(n):
+        <span class="keyword">for</span> j <span class="keyword">in</span> <span class="builtin">range</span>(i + <span class="number">1</span>, n):
+            matrix[i][j], matrix[j][i] = matrix[j][i], matrix[i][j]
+    <span class="comment"># Step 2: Reverse each row</span>
+    <span class="keyword">for</span> row <span class="keyword">in</span> matrix:
+        row.reverse()
+
+<span class="comment"># One-liner with zip (creates new matrix)</span>
+rotated = [<span class="builtin">list</span>(row) <span class="keyword">for</span> row <span class="keyword">in</span> <span class="builtin">zip</span>(*matrix[::-<span class="number">1</span>])]</code></pre>
+        <div class="insight"><strong>Key:</strong> Transpose: swap <code>matrix[i][j]</code> with <code>matrix[j][i]</code>. Only iterate upper triangle (<code>j from i+1</code>).</div>
+      </div></div>
+    </div>
+
+    <!-- Spiral Matrix -->
+    <div class="topic-card" data-search="spiral matrix order traverse boundaries">
+      <div class="topic-header">
+        <span class="topic-title">Spiral Matrix Traversal</span>
+        <div><span class="badge badge-medium">Medium</span><span class="badge badge-pattern">Boundary Shrinking</span></div>
+      </div>
+      <div class="topic-subtitle">Traverse in spiral order: right → down → left → up, shrinking boundaries after each pass.</div>
+      <div class="expand-hint">click to expand</div>
+      <div class="topic-expand"><div class="topic-expand-inner">
+        <div class="ascii-diagram"> → → → → ↓      Output: 1,2,3,4,8,12,11,10,9,5,6,7
+ ↑       ↓
+ ↑   ↓ ← ↓      top=0, bottom=2, left=0, right=3
+ ↑ ← ← ←
+
+ 1  2  3  4       Step 1: → top row    [1,2,3,4]  top++
+ 5  6  7  8       Step 2: ↓ right col  [8,12]     right--
+ 9 10 11 12       Step 3: ← bottom row [11,10,9]  bottom--
+                  Step 4: ↑ left col   [5]        left++</div>
+        <pre><code><span class="keyword">def</span> <span class="func">spiral_order</span>(<span class="param">matrix</span>):
+    result = []
+    top, bottom = <span class="number">0</span>, <span class="builtin">len</span>(matrix) - <span class="number">1</span>
+    left, right = <span class="number">0</span>, <span class="builtin">len</span>(matrix[<span class="number">0</span>]) - <span class="number">1</span>
+
+    <span class="keyword">while</span> top <= bottom <span class="keyword">and</span> left <= right:
+        <span class="comment"># → traverse top row</span>
+        <span class="keyword">for</span> c <span class="keyword">in</span> <span class="builtin">range</span>(left, right + <span class="number">1</span>):
+            result.append(matrix[top][c])
+        top += <span class="number">1</span>
+
+        <span class="comment"># ↓ traverse right column</span>
+        <span class="keyword">for</span> r <span class="keyword">in</span> <span class="builtin">range</span>(top, bottom + <span class="number">1</span>):
+            result.append(matrix[r][right])
+        right -= <span class="number">1</span>
+
+        <span class="comment"># ← traverse bottom row</span>
+        <span class="keyword">if</span> top <= bottom:
+            <span class="keyword">for</span> c <span class="keyword">in</span> <span class="builtin">range</span>(right, left - <span class="number">1</span>, -<span class="number">1</span>):
+                result.append(matrix[bottom][c])
+            bottom -= <span class="number">1</span>
+
+        <span class="comment"># ↑ traverse left column</span>
+        <span class="keyword">if</span> left <= right:
+            <span class="keyword">for</span> r <span class="keyword">in</span> <span class="builtin">range</span>(bottom, top - <span class="number">1</span>, -<span class="number">1</span>):
+                result.append(matrix[r][left])
+            left += <span class="number">1</span>
+
+    <span class="keyword">return</span> result</code></pre>
+        <div class="insight"><strong>Key:</strong> Four boundaries: top, bottom, left, right. Shrink after each direction. Check <code>top &lt;= bottom</code> before left/up passes to avoid duplicates.</div>
+      </div></div>
+    </div>
+
+    <!-- Search 2D Matrix -->
+    <div class="topic-card" data-search="search 2d matrix sorted row column binary search staircase">
+      <div class="topic-header">
+        <span class="topic-title">Search in Sorted Matrix</span>
+        <div><span class="badge badge-medium">Medium</span><span class="badge badge-pattern">Staircase Search</span></div>
+      </div>
+      <div class="topic-subtitle">Start from top-right corner. Go left if too large, down if too small.</div>
+      <div class="expand-hint">click to expand</div>
+      <div class="topic-expand"><div class="topic-expand-inner">
+        <div class="ascii-diagram">Matrix (sorted rows & cols):     Search for 14:
+ 1  4  7  11                     Start at 15 (top-right)
+ 2  5  8  12                     15 > 14 → go left → 11
+ 3  6  9  16                     11 < 14 → go down → 12
+10 13 14  17                     12 < 14 → go down → 14 → Found!</div>
+        <pre><code><span class="comment"># Staircase search - O(m + n)</span>
+<span class="keyword">def</span> <span class="func">search_matrix</span>(<span class="param">matrix</span>, <span class="param">target</span>):
+    <span class="keyword">if not</span> matrix: <span class="keyword">return</span> <span class="builtin">False</span>
+    rows, cols = <span class="builtin">len</span>(matrix), <span class="builtin">len</span>(matrix[<span class="number">0</span>])
+    r, c = <span class="number">0</span>, cols - <span class="number">1</span>     <span class="comment"># start top-right</span>
+
+    <span class="keyword">while</span> r < rows <span class="keyword">and</span> c >= <span class="number">0</span>:
+        <span class="keyword">if</span> matrix[r][c] == target:
+            <span class="keyword">return</span> <span class="builtin">True</span>
+        <span class="keyword">elif</span> matrix[r][c] > target:
+            c -= <span class="number">1</span>              <span class="comment"># too big, go left</span>
+        <span class="keyword">else</span>:
+            r += <span class="number">1</span>              <span class="comment"># too small, go down</span>
+    <span class="keyword">return</span> <span class="builtin">False</span>
+
+<span class="comment"># Binary search approach (each row sorted, first element > prev row's last)</span>
+<span class="keyword">def</span> <span class="func">search_matrix_bs</span>(<span class="param">matrix</span>, <span class="param">target</span>):
+    rows, cols = <span class="builtin">len</span>(matrix), <span class="builtin">len</span>(matrix[<span class="number">0</span>])
+    left, right = <span class="number">0</span>, rows * cols - <span class="number">1</span>
+    <span class="keyword">while</span> left <= right:
+        mid = (left + right) // <span class="number">2</span>
+        val = matrix[mid // cols][mid % cols]  <span class="comment"># convert 1D→2D</span>
+        <span class="keyword">if</span> val == target: <span class="keyword">return</span> <span class="builtin">True</span>
+        <span class="keyword">elif</span> val < target: left = mid + <span class="number">1</span>
+        <span class="keyword">else</span>: right = mid - <span class="number">1</span>
+    <span class="keyword">return</span> <span class="builtin">False</span></code></pre>
+        <div class="complexity">
+          <div class="complexity-item"><div class="complexity-label">Staircase</div><div class="complexity-val">O(m + n)</div></div>
+          <div class="complexity-item"><div class="complexity-label">Binary Search</div><div class="complexity-val">O(log(m*n))</div></div>
+        </div>
+        <div class="insight"><strong>Key:</strong> Staircase works when rows AND cols are sorted. Binary search works when matrix is fully sorted (row-major). Convert index: <code>row = mid // cols, col = mid % cols</code>.</div>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- ========== BIG-O CHEAT SHEET ========== -->
+  <section class="section" id="complexity">
+    <div class="section-divider"></div>
+    <div class="section-header">
+      <h2>Big-O Complexity Cheat Sheet</h2>
+      <p>Know these cold — interviewers always ask about complexity</p>
+    </div>
+
+    <div style="overflow-x: auto; margin-bottom: 20px;">
+      <table class="cmp-table">
+        <thead>
+          <tr><th>Data Structure</th><th>Access</th><th>Search</th><th>Insert</th><th>Delete</th><th>Space</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Array</strong></td><td class="val-best">O(1)</td><td class="val-avg">O(n)</td><td class="val-avg">O(n)</td><td class="val-avg">O(n)</td><td>O(n)</td></tr>
+          <tr><td><strong>Hash Table</strong></td><td>N/A</td><td class="val-best">O(1)*</td><td class="val-best">O(1)*</td><td class="val-best">O(1)*</td><td>O(n)</td></tr>
+          <tr><td><strong>Linked List</strong></td><td class="val-avg">O(n)</td><td class="val-avg">O(n)</td><td class="val-best">O(1)†</td><td class="val-best">O(1)†</td><td>O(n)</td></tr>
+          <tr><td><strong>Stack / Queue</strong></td><td class="val-avg">O(n)</td><td class="val-avg">O(n)</td><td class="val-best">O(1)</td><td class="val-best">O(1)</td><td>O(n)</td></tr>
+          <tr><td><strong>BST (balanced)</strong></td><td class="val-best">O(log n)</td><td class="val-best">O(log n)</td><td class="val-best">O(log n)</td><td class="val-best">O(log n)</td><td>O(n)</td></tr>
+          <tr><td><strong>Heap</strong></td><td class="val-avg">O(n)</td><td class="val-avg">O(n)</td><td class="val-best">O(log n)</td><td class="val-best">O(log n)</td><td>O(n)</td></tr>
+        </tbody>
+      </table>
+      <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 6px;">* average case, O(n) worst with collisions &nbsp; † O(1) if you have the node reference</p>
+    </div>
+
+    <div style="overflow-x: auto;">
+      <table class="cmp-table">
+        <thead>
+          <tr><th>Complexity</th><th>Name</th><th>Example</th><th>n=1000</th><th>n=1M</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="val-best"><strong>O(1)</strong></td><td>Constant</td><td>Hash lookup, array index</td><td>1</td><td>1</td></tr>
+          <tr><td class="val-best"><strong>O(log n)</strong></td><td>Logarithmic</td><td>Binary search</td><td>10</td><td>20</td></tr>
+          <tr><td class="val-best"><strong>O(n)</strong></td><td>Linear</td><td>Single loop, hash map build</td><td>1K</td><td>1M</td></tr>
+          <tr><td class="val-avg"><strong>O(n log n)</strong></td><td>Linearithmic</td><td>Merge sort, quick sort</td><td>10K</td><td>20M</td></tr>
+          <tr><td class="val-worst"><strong>O(n&sup2;)</strong></td><td>Quadratic</td><td>Nested loops, bubble sort</td><td>1M</td><td>1T</td></tr>
+          <tr><td class="val-worst"><strong>O(2&#8319;)</strong></td><td>Exponential</td><td>Recursion w/o memo</td><td>Huge</td><td>Heat death</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="insight" style="margin-top: 16px;"><strong>Rule of thumb:</strong> If n &le; 10&sup2; → O(n&sup2;) OK. If n &le; 10&sup4; → need O(n log n). If n &le; 10&sup6; → need O(n). If n &le; 10&sup9; → need O(log n) or O(1).</div>
+  </section>
+
+  <!-- Footer -->
+  <footer style="text-align: center; padding: 40px 20px; color: var(--text-muted); font-size: 0.8rem; border-top: 1px solid var(--border);">
+    <a href="index.html" style="color: var(--accent); text-decoration: none; font-weight: 600;">← Back to Coding Interview Prep</a>
+    <p style="margin-top: 10px;">Quick Reference — Built for rapid interview prep</p>
+  </footer>
+
+  <!-- Scroll to top -->
+  <button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+  <script>
+    // Card expand/collapse
+    document.querySelectorAll('.topic-card').forEach(card => {
+      card.addEventListener('click', (e) => {
+        if (e.target.tagName === 'A') return;
+        card.classList.toggle('expanded');
+      });
+    });
+
+    // Scroll to top button
+    window.addEventListener('scroll', () => {
+      document.getElementById('scrollTop').classList.toggle('visible', window.scrollY > 400);
+    });
+
+    // Smooth scroll for nav links
+    document.querySelectorAll('.nav-links a[href^="#"]').forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const target = document.querySelector(link.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    // Active nav highlight on scroll
+    const sections = document.querySelectorAll('.section[id]');
+    window.addEventListener('scroll', () => {
+      let current = '';
+      sections.forEach(section => {
+        if (window.scrollY >= section.offsetTop - 100) current = section.getAttribute('id');
+      });
+      document.querySelectorAll('.nav-links a[href^="#"]').forEach(link => {
+        link.classList.toggle('active', link.getAttribute('href') === '#' + current);
+      });
+    });
+  </script>
+</body>
+</html>

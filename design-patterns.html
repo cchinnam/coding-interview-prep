@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Python Design Patterns — Interview Quick Reference</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0a0a14; --bg-secondary: #12121f; --bg-card: #16162a; --bg-code: #1a1a2e;
+      --text-primary: #e2e8f0; --text-secondary: #94a3b8; --text-muted: #64748b;
+      --accent: #6366f1; --purple: #8b5cf6; --green: #10b981; --orange: #f59e0b;
+      --red: #ef4444; --blue: #3b82f6; --cyan: #06b6d4; --pink: #ec4899;
+      --teal: #14b8a6; --border: #1e293b; --border-accent: rgba(99, 102, 241, 0.3);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg-primary); color: var(--text-primary); line-height: 1.6; overflow-x: hidden; }
+    .navbar { position: fixed; top: 0; width: 100%; background: rgba(10,10,20,0.95); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); z-index: 1000; padding: 0 20px; }
+    .nav-inner { max-width: 1400px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; height: 60px; }
+    .nav-logo { font-size: 1.2rem; font-weight: 800; background: linear-gradient(135deg, var(--teal), var(--cyan)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .nav-links { display: flex; gap: 6px; list-style: none; flex-wrap: wrap; }
+    .nav-links a { color: var(--text-secondary); text-decoration: none; font-size: 0.78rem; font-weight: 500; padding: 6px 10px; border-radius: 6px; transition: all 0.2s; }
+    .nav-links a:hover, .nav-links a.active { color: var(--accent); background: rgba(99,102,241,0.1); }
+    .back-link { display: inline-flex; align-items: center; gap: 6px; color: var(--accent); text-decoration: none; font-size: 0.82rem; font-weight: 500; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border-accent); transition: all 0.2s; }
+    .back-link:hover { background: rgba(99,102,241,0.1); }
+    .hero { padding: 100px 20px 40px; text-align: center; background: radial-gradient(ellipse at center top, rgba(20,184,166,0.08), transparent 60%); }
+    .hero h1 { font-size: 2.8rem; font-weight: 900; margin-bottom: 12px; background: linear-gradient(135deg, #fff, var(--teal)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero p { color: var(--text-secondary); font-size: 1.1rem; max-width: 650px; margin: 0 auto 20px; }
+    .hero-stats { display: flex; justify-content: center; gap: 30px; flex-wrap: wrap; }
+    .stat { text-align: center; }
+    .stat-num { font-size: 2rem; font-weight: 800; color: var(--teal); }
+    .stat-label { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+    .hero-nav { display: flex; justify-content: center; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+    .section { max-width: 1400px; margin: 0 auto; padding: 40px 20px; }
+    .section-header { text-align: center; margin-bottom: 30px; }
+    .section-header h2 { font-size: 1.8rem; font-weight: 800; margin-bottom: 8px; }
+    .section-header p { color: var(--text-secondary); font-size: 0.95rem; }
+    .section-divider { height: 1px; background: linear-gradient(90deg, transparent, var(--border-accent), transparent); margin: 20px 0; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 100px; font-size: 0.68rem; font-weight: 600; margin: 2px; }
+    .badge-creational { background: rgba(16,185,129,0.15); color: var(--green); }
+    .badge-structural { background: rgba(59,130,246,0.15); color: var(--blue); }
+    .badge-behavioral { background: rgba(245,158,11,0.15); color: var(--orange); }
+    .badge-python { background: rgba(6,182,212,0.15); color: var(--cyan); }
+    .badge-important { background: rgba(239,68,68,0.15); color: var(--red); }
+    .badge-pattern { background: rgba(99,102,241,0.12); color: var(--accent); }
+    .topic-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; transition: all 0.3s; cursor: pointer; margin-bottom: 16px; }
+    .topic-card:hover { border-color: var(--border-accent); box-shadow: 0 8px 30px rgba(99,102,241,0.08); }
+    .topic-header { padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .topic-title { font-size: 1.05rem; font-weight: 700; flex: 1; min-width: 200px; }
+    .topic-subtitle { font-size: 0.82rem; color: var(--text-secondary); padding: 0 20px 12px; }
+    .expand-hint { font-size: 0.7rem; color: var(--text-muted); text-align: right; padding: 0 20px 10px; }
+    .topic-card.expanded .expand-hint { display: none; }
+    .topic-expand { max-height: 0; overflow: hidden; transition: max-height 0.5s ease; }
+    .topic-card.expanded .topic-expand { max-height: 10000px; }
+    .topic-expand-inner { padding: 0 20px 24px; border-top: 1px solid var(--border); }
+    pre { background: var(--bg-code); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; overflow-x: auto; margin: 10px 0; font-size: 0.8rem; line-height: 1.6; }
+    code { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; }
+    .keyword { color: #c792ea; } .func { color: #82aaff; } .string { color: #c3e88d; }
+    .comment { color: #546e7a; } .number { color: #f78c6c; } .builtin { color: #ffcb6b; } .param { color: #f07178; } .decorator { color: #f78c6c; }
+    .insight { background: rgba(16,185,129,0.06); border-left: 3px solid var(--green); border-radius: 0 8px 8px 0; padding: 10px 14px; margin: 10px 0; font-size: 0.82rem; color: var(--text-secondary); }
+    .insight strong { color: var(--green); }
+    .warn { background: rgba(245,158,11,0.06); border-left: 3px solid var(--orange); border-radius: 0 8px 8px 0; padding: 10px 14px; margin: 10px 0; font-size: 0.82rem; color: var(--text-secondary); }
+    .warn strong { color: var(--orange); }
+    .ascii-diagram { background: var(--bg-code); border: 1px solid var(--border); border-radius: 8px; padding: 16px 20px; margin: 12px 0; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; line-height: 1.5; color: var(--cyan); white-space: pre; }
+    .sub-heading { font-size: 0.95rem; font-weight: 700; color: var(--accent); margin: 20px 0 10px; padding-bottom: 6px; border-bottom: 1px solid rgba(99,102,241,0.15); }
+    .side-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .cmp-table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.82rem; }
+    .cmp-table th { background: var(--bg-code); color: var(--accent); text-align: left; padding: 10px 14px; font-weight: 600; border-bottom: 2px solid var(--border-accent); }
+    .cmp-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); color: var(--text-secondary); }
+    .cmp-table tr:hover td { background: rgba(99,102,241,0.04); }
+    .cmp-table code { background: var(--bg-code); padding: 2px 6px; border-radius: 4px; font-size: 0.78rem; }
+    .scroll-top { position: fixed; bottom: 30px; right: 30px; width: 44px; height: 44px; background: var(--teal); border: none; border-radius: 50%; color: #fff; font-size: 1.2rem; cursor: pointer; opacity: 0; transition: all 0.3s; z-index: 100; }
+    .scroll-top.visible { opacity: 1; }
+    .scroll-top:hover { transform: translateY(-3px); }
+    @media (max-width: 768px) { .hero h1 { font-size: 1.8rem; } .side-grid { grid-template-columns: 1fr; } .nav-links { display: none; } }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <div class="nav-logo">Design Patterns</div>
+    <ul class="nav-links">
+      <li><a href="#creational">Creational</a></li>
+      <li><a href="#structural">Structural</a></li>
+      <li><a href="#behavioral">Behavioral</a></li>
+      <li><a href="#pythonic">Pythonic</a></li>
+      <li><a href="#solid">SOLID</a></li>
+      <li><a href="#cheatsheet">Cheat Sheet</a></li>
+      <li><a href="index.html" style="color: var(--purple);">← Problems</a></li>
+      <li><a href="data-structures.html" style="color: var(--cyan);">← DS</a></li>
+      <li><a href="dsa-advanced.html" style="color: var(--pink);">← Advanced</a></li>
+    </ul>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-nav">
+    <a href="index.html" class="back-link">← Coding Interview Prep</a>
+    <a href="data-structures.html" class="back-link">← DS & Algorithms</a>
+    <a href="dsa-advanced.html" class="back-link">← Advanced DSA</a>
+  </div>
+  <h1 style="margin-top: 20px;">Python Design Patterns</h1>
+  <p>Gang of Four patterns implemented the Pythonic way — Creational, Structural, Behavioral, plus SOLID principles.</p>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">5</div><div class="stat-label">Creational</div></div>
+    <div class="stat"><div class="stat-num">4</div><div class="stat-label">Structural</div></div>
+    <div class="stat"><div class="stat-num">5</div><div class="stat-label">Behavioral</div></div>
+    <div class="stat"><div class="stat-num">5</div><div class="stat-label">SOLID</div></div>
+  </div>
+</section>
+
+<!-- ========== CREATIONAL ========== -->
+<section class="section" id="creational">
+  <div class="section-header">
+    <h2>Creational Patterns</h2>
+    <p>How objects are created — Singleton, Factory, Builder, Prototype, Abstract Factory</p>
+  </div>
+
+  <!-- Singleton -->
+  <div class="topic-card">
+    <div class="topic-header">
+      <span class="topic-title">Singleton</span>
+      <div><span class="badge badge-creational">Creational</span><span class="badge badge-important">Most Asked</span></div>
+    </div>
+    <div class="topic-subtitle">Ensure only ONE instance of a class exists. Used for: DB connections, config, logging, caches.</div>
+    <div class="expand-hint">click to expand</div>
+    <div class="topic-expand"><div class="topic-expand-inner">
+      <div class="ascii-diagram">Client A ──→ getInstance() ──→ ┌──────────┐
+                                │ Singleton │  ← same object
+Client B ──→ getInstance() ──→ │ instance  │
+                                └──────────┘</div>
+      <div class="sub-heading">Method 1: Using __new__ (Classic)</div>
+      <pre><code><span class="keyword">class</span> <span class="func">Singleton</span>:
+    _instance = <span class="builtin">None</span>
+
+    <span class="keyword">def</span> <span class="func">__new__</span>(<span class="param">cls</span>):
+        <span class="keyword">if</span> cls._instance <span class="keyword">is</span> <span class="builtin">None</span>:
+            cls._instance = <span class="keyword">super</span>().__new__(cls)
+        <span class="keyword">return</span> cls._instance
+
+s1 = Singleton()
+s2 = Singleton()
+<span class="builtin">print</span>(s1 <span class="keyword">is</span> s2)  <span class="comment"># True — same object!</span></code></pre>
+
+      <div class="sub-heading">Method 2: Using Decorator (Pythonic)</div>
+      <pre><code><span class="keyword">def</span> <span class="func">singleton</span>(<span class="param">cls</span>):
+    instances = {}
+    <span class="keyword">def</span> <span class="func">get_instance</span>(*args, **kwargs):
+        <span class="keyword">if</span> cls <span class="keyword">not in</span> instances:
+            instances[cls] = cls(*args, **kwargs)
+        <span class="keyword">return</span> instances[cls]
+    <span class="keyword">return</span> get_instance
+
+<span class="decorator">@singleton</span>
+<span class="keyword">class</span> <span class="func">Database</span>:
+    <span class="keyword">def</span> <span class="func">__init__</span>(<span class="param">self</span>):
+        self.connection = <span class="string">"connected"</span>
+
+db1 = Database()
+db2 = Database()
+<span class="builtin">print</span>(db1 <span class="keyword">is</span> db2)  <span class="comment"># True</span></code></pre>
+
+      <div class="sub-heading">Method 3: Module-Level (Most Pythonic)</div>
+      <pre><code><span class="comment"># config.py — Python modules are singletons by default!</span>
+<span class="keyword">class</span> <span class="func">_Config</span>:
+    <span class="keyword">def</span> <span class="func">__init__</span>(<span class="param">self</span>):
+        self.debug = <span class="builtin">False</span>
+        self.db_url = <span class="string">"postgres://..."</span>
+
+config = _Config()  <span class="comment"># module-level instance</span>
+
+<span class="comment"># usage: from config import config</span></code></pre>
+
+      <div class="sub-heading">Thread-Safe Singleton</div>
+      <pre><code><span class="keyword">import</span> threading
+
+<span class="keyword">class</span> <span class="func">ThreadSafeSingleton</span>:
+    _instance = <span class="builtin">None</span>
+    _lock = threading.Lock()
+
+    <span class="keyword">def</span> <span class="func">__new__</span>(<span class="param">cls</span>):
+        <span class="keyword">if</span> cls._instance <span class="keyword">is</span> <span class="builtin">None</span>:
+            <span class="keyword">with</span> cls._lock:
+                <span class="keyword">if</span> cls._instance <span class="keyword">is</span> <span class="builtin">None</span>:  <span class="comment"># double-check</span>
+                    cls._instance = <span class="keyword">super</span>().__new__(cls)
+        <span class="keyword">return</span> cls._instance</code></pre>
+      <div class="insight"><strong>When to use:</strong> Database connections, configuration, logging, thread pools, caches. <strong>Avoid when:</strong> Testing (hard to mock), tight coupling.</div>
+      <div class="warn"><strong>Interview tip:</strong> Know at least 2 methods. Mention thread safety if asked. The module-level approach is most Pythonic.</div>
+    </div></div>
+  </div>
+
+  <!-- Factory -->
+  <div class="topic-card">
+    <div class="topic-header">
+      <span class="topic-title">Factory Method & Abstract Factory</span>
+      <div><span class="badge badge-creational">Creational</span><span class="badge badge-important">Most Asked</span></div>
+    </div>
+    <div class="topic-subtitle">Create objects without specifying the exact class. Let subclasses or a function decide.</div>
+    <div class="expand-hint">click to expand</div>
+    <div class="topic-expand"><div class="topic-expand-inner">
+      <div class="ascii-diagram">Factory Method:
+  create("pdf")  ──→  PDFExporter()
+  create("csv")  ──→  CSVExporter()
+  create("json") ──→  JSONExporter()
+
+Client doesn't know or care about concrete classes!</div>
+      <div class="sub-heading">Simple Factory (Function)</div>
+      <pre><code><span class="keyword">from</span> abc <span class="keyword">import</span> ABC, abstractmethod
+
+<span class="keyword">class</span> <span class="func">Notification</span>(ABC):
+    <span class="decorator">@abstractmethod</span>
+    <span class="keyword">def</span> <span class="func">send</span>(<span class="param">self</span>, <span class="param">message</span>):
+        <span class="keyword">pass</span>
+
+<span class="keyword">class</span> <span class="func">EmailNotification</span>(Notification):
+    <span class="keyword">def</span> <span class="func">send</span>(<span class="param">self</span>, <span class="param">message</span>):
+        <span class="keyword">return</span> f<span class="string">"Email: {message}"</span>
+
+<span class="keyword">class</span> <span class="func">SMSNotification</span>(Notification):
+    <span class="keyword">def</span> <span class="func">send</span>(<span class="param">self</span>, <span class="param">message</span>):
+        <span class="keyword">return</span> f<span class="string">"SMS: {message}"</span>
+
+<span class="keyword">class</span> <span class="func">SlackNotification</span>(Notification):
+    <span class="keyword">def</span> <span class="func">send</span>(<span class="param">self</span>, <span class="param">message</span>):
+        <span class="keyword">return</span> f<span class="string">"Slack: {message}"</span>
+
+<span class="comment"># Factory function</span>
+<span class="keyword">def</span> <span class="func">create_notification</span>(<span class="param">channel</span>):
+    factories = {
+        <span class="string">"email"</span>: EmailNotification,
+        <span class="string">"sms"</span>: SMSNotification,
+        <span class="string">"slack"</span>: SlackNotification,
+    }
+    <span class="keyword">if</span> channel <span class="keyword">not in</span> factories:
+        <span class="keyword">raise</span> <span class="builtin">ValueError</span>(f<span class="string">"Unknown channel: {channel}"</span>)
+    <span class="keyword">return</span> factories[channel]()
+
+<span class="comment"># Usage — client doesn't import concrete classes</span>
+notifier = create_notification(<span class="string">"slack"</span>)
+notifier.send(<span class="string">"Hello!"</span>)  <span class="comment"># "Slack: Hello!"</span></code></pre>
+
+      <div class="sub-heading">Abstract Factory (Family of Objects)</div>
+      <pre><code><span class="keyword">class</span> <span class="func">UIFactory</span>(ABC):
+    <span class="decorator">@abstractmethod</span>
+    <span class="keyword">def</span> <span class="func">create_button</span>(<span class="param">self</span>): <span class="keyword">pass</span>
+    <span class="decorator">@abstractmethod</span>
+    <span class="keyword">def</span> <span class="func">create_input</span>(<span class="param">self</span>): <span class="keyword">pass</span>
+
+<span class="keyword">class</span> <span class="func">DarkThemeFactory</span>(UIFactory):
+    <span class="keyword">def</span> <span class="func">create_button</span>(<span class="param">self</span>): <span class="keyword">return</span> DarkButton()
+    <span class="keyword">def</span> <span class="func">create_input</span>(<span class="param">self</span>): <span class="keyword">return</span> DarkInput()
+
+<span class="keyword">class</span> <span class="func">LightThemeFactory</span>(UIFactory):
+    <span class="keyword">def</span> <span class="func">create_button</span>(<span class="param">self</span>): <span class="keyword">return</span> LightButton()
+    <span class="keyword">def</span> <span class="func">create_input</span>(<span class="param">self</span>): <span class="keyword">return</span> LightInput()
+
+<span class="comment"># Client works with any factory</span>
+<span class="keyword">def</span> <span class="func">build_ui</span>(<span class="param">factory</span>: UIFactory):
+    btn = factory.create_button()
+    inp = factory.create_input()
+    <span class="keyword">return</span> btn, inp</code></pre>
+      <div class="insight"><strong>Factory Method:</strong> One product, multiple variants. <strong>Abstract Factory:</strong> Family of related products. In Python, dict-based factory is most common.</div>
+    </div></div>
+  </div>
+
+  <!-- Builder -->
+  <div class="topic-card">
+    <div class="topic-header">
+      <span class="topic-title">Builder</span>
+      <div><span class="badge badge-creational">Creational</span><span class="badge badge-pattern">Fluent API</span></div>
+    </div>
+    <div class="topic-subtitle">Construct complex objects step by step. Avoids telescoping constructors.</div>
+    <div class="expand-hint">click to expand</div>
+    <div class="topic-expand"><div class="topic-expand-inner">
+      <pre><code><span class="keyword">class</span> <span class="func">QueryBuilder</span>:
+    <span class="keyword">def</span> <span class="func">__init__</span>(<span class="param">self</span>):
+        self._table = <span class="builtin">None</span>
+        self._conditions = []
+        self._columns = [<span class="string">"*"</span>]
+        self._order = <span class="builtin">None</span>
+        self._limit = <span class="builtin">None</span>
+
+    <span class="keyword">def</span> <span class="func">table</span>(<span class="param">self</span>, <span class="param">name</span>):
+        self._table = name
+        <span class="keyword">return</span> self          <span class="comment"># return self for chaining!</span>
+
+    <span class="keyword">def</span> <span class="func">select</span>(<span class="param">self</span>, *<span class="param">columns</span>):
+        self._columns = <span class="builtin">list</span>(columns)
+        <span class="keyword">return</span> self
+
+    <span class="keyword">def</span> <span class="func">where</span>(<span class="param">self</span>, <span class="param">condition</span>):
+        self._conditions.append(condition)
+        <span class="keyword">return</span> self
+
+    <span class="keyword">def</span> <span class="func">order_by</span>(<span class="param">self</span>, <span class="param">column</span>):
+        self._order = column
+        <span class="keyword">return</span> self
+
+    <span class="keyword">def</span> <span class="func">limit</span>(<span class="param">self</span>, <span class="param">n</span>):
+        self._limit = n
+        <span class="keyword">return</span> self
+
+    <span class="keyword">def</span> <span class="func">build</span>(<span class="param">self</span>):
+        q = f<span class="string">"SELECT {', '.join(self._columns)} FROM {self._table}"</span>
+        <span class="keyword">if</span> self._conditions:
+            q += f<span class="string">" WHERE {' AND '.join(self._conditions)}"</span>
+        <span class="keyword">if</span> self._order:
+            q += f<span class="string">" ORDER BY {self._order}"</span>
+        <span class="keyword">if</span> self._limit:
+            q += f<span class="string">" LIMIT {self._limit}"</span>
+        <span class="keyword">return</span> q
+
+<span class="comment"># Fluent API usage</span>
+query = (QueryBuilder()
+    .table(<span class="string">"users"</span>)
+    .select(<span class="string">"name"</span>, <span class="string">"email"</span>)
+    .where(<span class="string">"age > 18"</span>)
+    .where(<span class="string">"active = true"</span>)
+    .order_by(<span class="string">"name"</span>)
+    .limit(<span class="number">10</span>)
+    .build())
+<span class="comment"># SELECT name, email FROM users WHERE age > 18 AND active = true ORDER BY name LIMIT 10</span></code></pre>
+
+      <div class="sub-heading">Pythonic Alternative: dataclass + optional fields</div>
+      <pre><code><span class="keyword">from</span> dataclasses <span class="keyword">import</span> dataclass, field
+
+<span class="decorator">@dataclass</span>
+<span class="keyword">class</span> <span class="func">ServerConfig</span>:
+    host: <span class="builtin">str</span> = <span class="string">"localhost"</span>
+    port: <span class="builtin">int</span> = <span class="number">8080</span>
+    debug: <span class="builtin">bool</span> = <span class="builtin">False</span>
+    workers: <span class="builtin">int</span> = <span class="number">4</span>
+    middleware: <span class="builtin">list</span> = field(default_factory=<span class="builtin">list</span>)
+
+config = ServerConfig(port=<span class="number">3000</span>, debug=<span class="builtin">True</span>)</code></pre>
+      <div class="insight"><strong>Key:</strong> Return <code>self</code> from each method for chaining. In Python, <code>dataclass</code> with defaults often replaces Builder for simple cases.</div>
+    </div></div>
+  </div>
+
+  <!-- Prototype -->
+  <div class="topic-card">
+    <div class="topic-header">
+      <span class="topic-title">Prototype</span>
+      <div><span class="badge badge-creational">Creational</span><span class="badge badge-python">Pythonic</span></div>
+    </div>
+    <div class="topic-subtitle">Create new objects by cloning existing ones. Python has built-in support via <code>copy</code>.</div>
+    <div class="expand-hint">click to expand</div>
+    <div class="topic-expand"><div class="topic-expand-inner">
+      <pre><code><span class="keyword">import</span> copy
+
+<span class="keyword">class</span> <span class="func">Document</span>:
+    <span class="keyword">def</span> <span class="func">__init__</span>(<span class="param">self</span>, <span class="param">title</span>, <span class="param">content</span>, <span class="param">styles</span>):
+        self.title = title
+        self.content = content
+        self.styles = styles   <span class="comment"># mutable (dict/list)</span>
+
+    <span class="keyword">def</span> <span class="func">clone</span>(<span class="param">self</span>):
+        <span class="keyword">return</span> copy.deepcopy(self)
+
+<span class="comment"># Create template</span>
+template = Document(<span class="string">"Report"</span>, <span class="string">""</span>, {<span class="string">"font"</span>: <span class="string">"Arial"</span>, <span class="string">"size"</span>: <span class="number">12</span>})
+
+<span class="comment"># Clone and customize</span>
+doc1 = template.clone()
+doc1.title = <span class="string">"Q1 Report"</span>
+doc1.content = <span class="string">"Q1 results..."</span>
+
+doc2 = template.clone()
+doc2.title = <span class="string">"Q2 Report"</span></code></pre>
+      <div class="warn"><strong>Shallow vs Deep:</strong> <code>copy.copy()</code> = shallow (nested objects shared). <code>copy.deepcopy()</code> = deep (fully independent). Use deep for mutable nested objects.</div>
+    </div></div>
+  </div>
+
+  <!-- Object Pool -->
+  <div class="topic-card">
+    <div class="topic-header">
+      <span class="topic-title">Object Pool</span>
+      <div><span class="badge badge-creational">Creational</span><span class="badge badge-pattern">Resource Management</span></div>
+    </div>
+    <div class="topic-subtitle">Reuse expensive objects (DB connections, threads) instead of creating/destroying repeatedly.</div>
+    <div class="expand-hint">click to expand</div>
+    <div class="topic-expand"><div class="topic-expand-inner">
+      <pre><code><span class="keyword">from</span> queue <span class="keyword">import</span> Queue
+
+<span class="keyword">class</span> <span class="func">ConnectionPool</span>:
+    <span class="keyword">def</span> <span class="func">__init__</span>(<span class="param">self</span>, <span class="param">max_size</span>=<span class="number">5</span>):
+        self._pool = Queue(maxsize=max_size)
+        <span class="keyword">for</span> _ <span class="keyword">in</span> <span class="builtin">range</span>(max_size):
+            self._pool.put(self._create_connection())
+
+    <span class="keyword">def</span> <span class="func">_create_connection</span>(<span class="param">self</span>):
+        <span class="keyword">return</span> {<span class="string">"id"</span>: id(object()), <span class="string">"status"</span>: <span class="string">"open"</span>}
+
+    <span class="keyword">def</span> <span class="func">acquire</span>(<span class="param">self</span>):
+        <span class="keyword">return</span> self._pool.get()     <span class="comment"># blocks if empty</span>
+
+    <span class="keyword">def</span> <span class="func">release</span>(<span class="param">self</span>, <span class="param">conn</span>):
+        self._pool.put(conn)
+
+    <span class="comment"># Context manager for automatic release</span>
+    <span class="keyword">def</span> <span class="func">connection</span>(<span class="param">self</span>):
+        <span class="keyword">return</span> PooledConnection(self)
+
+<span class="keyword">class</span> <span class="func">PooledConnection</span>:
+    <span class="keyword">def</span> <span class="func">__init__</span>(<span class="param">self</span>, <span class="param">pool</span>):
+        self.pool = pool
+    <span class="keyword">def</span> <span class="func">__enter__</span>(<span class="param">self</span>):
+        self.conn = self.pool.acquire()
+        <span class="keyword">return</span> self.conn
+    <span class="keyword">def</span> <span class="func">__exit__</span>(<span class="param">self</span>, *args):
+        self.pool.release(self.conn)
+
+<span class="comment"># Usage</span>
+pool = ConnectionPool(max_size=<span class="number">3</span>)
+<span class="keyword">with</span> pool.connection() <span class="keyword">as</span> conn:
+    <span class="builtin">print</span>(conn)  <span class="comment"># auto-released when done</span></code></pre>
+      <div class="insight"><strong>Key:</strong> Use <code>Queue</code> for thread safety. Context manager (<code>with</code>) ensures connections are always returned.</div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ========== STRUCTURAL ========== -->
+<section class="section" id="structural">
+  <div class="section-divider"></div>
+  <div class="section-header">
+    <h2>Structural Patterns</h2>
+    <p>How objects are composed — Adapter, Decorator, Facade, Proxy</p>
+  </div>
+
+  <!-- Adapter -->
+  <div class="topic-card">
+    <div class="topic-header">
+      <span class="topic-title">Adapter</span>
+      <div><span class="badge badge-structural">Structural</span><span class="badge badge-important">Common</span></div>
+    </div>
+    <div class="topic-subtitle">Convert interface of one class to another. Makes incompatible classes work together.</div>
+    <div class="expand-hint">click to expand</div>
+    <div class="topic-expand"><div class="topic-expand-inner">
+      <div class="ascii-diagram">Old API: xml_data = legacy.get_xml()
+New API: json_data = service.get_json()
+
+Adapter wraps old API to look like new API:
+  Client ──→ Adapter ──→ LegacySystem
+              │ converts XML → JSON</div>
+      <pre><code><span class="comment"># Legacy system (can't modify)</span>
+<span class="keyword">class</span> <span class="func">LegacyPayment</span>:
+    <span class="keyword">def</span> <span class="func">process_payment_usd</span>(<span class="param">self</span>, <span class="param">amount_cents</span>):
+        <span class="keyword">return</span> f<span class="string">"Charged ${amount_cents / 100:.2f}"</span>
+
+<span class="comment"># New interface your app expects</span>
+<span class="keyword">class</span> <span class="func">PaymentProcessor</span>(ABC):
+    <span class="decorator">@abstractmethod</span>
+    <span class="keyword">def</span> <span class="func">pay</span>(<span class="param">self</span>, <span class="param">amount_dollars</span>: <span class="builtin">float</span>):
+        <span class="keyword">pass</span>
+
+<span class="comment"># Adapter bridges old → new</span>
+<span class="keyword">class</span> <span class="func">LegacyPaymentAdapter</span>(PaymentProcessor):
+    <span class="keyword">def</span> <span class="func">__init__</span>(<span class="param">self</span>, <span class="param">legacy</span>):
+        self._legacy = legacy
+
+    <span class="keyword">def</span> <span class="func">pay</span>(<span class="param">self</span>, <span class="param">amount_dollars</span>):
+        cents = <span class="builtin">int</span>(amount_dollars * <span class="number">100</span>)
+        <span class="keyword">return</span> self._legacy.process_payment_usd(cents)
+
+<span class="comment"># Usage — client only knows PaymentProcessor</span>
+processor = LegacyPaymentAdapter(LegacyPayment())
+processor.pay(<span class="number">29.99</span>)  <span class="comment"># "Charged $29.99"</span></code></pre>
+      <div class="insight"><strong>Key:</strong> Adapter wraps an existing object. Does NOT modify the adaptee. Common in integrating third-party libraries or legacy code.</div>
+    </div></div>
+  </div>
+
+  <!-- Decorator Pattern -->
+  <div class="topic-card">
+    <div class="topic-header">
+      <span class="topic-title">Decorator</span>
+      <div><span class="badge badge-structural">Structural</span><span class="badge badge-python">Very Pythonic</span></div>
+    </div>
+    <div class="topic-subtitle">Add behavior to objects dynamically without modifying them. Python has built-in decorator syntax!</div>
+    <div class="expand-hint">click to expand</div>
+    <div class="topic-expand"><div class="topic-expand-inner">
+      <div class="sub-heading">Python Function Decorator (Most Common)</div>
+      <pre><code><span class="keyword">import</span> time, functools
+
+<span class="comment"># Timer decorator</span>
+<span class="keyword">def</span> <span class="func">timer</span>(<span class="param">func</span>):
+    <span class="decorator">@functools.wraps</span>(func)
+    <span class="keyword">def</span> <span class="func">wrapper</span>(*args, **kwargs):
+        start = time.time()
+        result = func(*args, **kwargs)
+        <span class="builtin">print</span>(f<span class="string">"{func.__name__} took {time.time()-start:.3f}s"</span>)
+        <span class="keyword">return</span> result
+    <span class="keyword">return</span> wrapper
+
+<span class="comment"># Retry decorator</span>
+<span class="keyword">def</span> <span class="func">retry</span>(<span class="param">max_attempts</span>=<span class="number">3</span>):
+    <span class="keyword">def</span> <span class="func">decorator</span>(<span class="param">func</span>):
+        <span class="decorator">@functools.wraps</span>(func)
+        <span class="keyword">def</span> <span class="func">wrapper</span>(*args, **kwargs):
+            <span class="keyword">for</span> attempt <span class="keyword">in</span> <span class="builtin">range</span>(max_attempts):
+                <span class="keyword">try</span>:
+                    <span class="keyword">return</span> func(*args, **kwargs)
+                <span class="keyword">except</span> <span class="builtin">Exception</span> <span class="keyword">as</span> e:
+                    <span class="keyword">if</span> attempt == max_attempts - <span class="number">1</span>:
+                        <span class="keyword">raise</span>
+                    <span class="builtin">print</span>(f<span class="string">"Retry {attempt+1}: {e}"</span>)
+        <span class="keyword">return</span> wrapper
+    <span class="keyword">return</span> decorator
+
+<span class="comment"># Cache decorator (built-in!)</span>
+<span class="keyword">from</span> functools <span class="keyword">import</span> lru_cache
+
+<span class="decorator">@timer</span>
+<span class="decorator">@retry</span>(max_attempts=<span class="number">3</span>)
+<span class="decorator">@lru_cache</span>(maxsize=<span class="number">128</span>)
+<span class="keyword">def</span> <span class="func">fetch_data</span>(<span class="param">url</span>):
+    <span class="comment"># stacks: timer → retry → cache → actual function</span>
+    <span class="keyword">return</span> requests.get(url).json()</code></pre>
+
+      <div class="sub-heading">Class-Based Decorator (GoF Style)</div>
+      <pre><code><span class="keyword">class</span> <span class="func">Coffee</span>:
+    <span class="keyword">def</span> <span class="func">cost</span>(<span class="param">self</span>): <span class="keyword">return</span> <span class="number">5</span>
+    <span class="keyword">def</span> <span class="func">description</span>(<span class="param">self</span>): <span class="keyword">return</span> <span class="string">"Coffee"</span>
+
+<span class="keyword">class</span> <span class="func">MilkDecorator</span>:
+    <span class="keyword">def</span> <span class="func">__init__</span>(<span class="param">self</span>, <span class="param">coffee</span>):
+        self._coffee = coffee
+    <span class="keyword">def</span> <span class="func">cost</span>(<span class="param">self</span>): <span class="keyword">return</span> self._coffee.cost() + <span class="number">2</span>
+    <span class="keyword">def</span> <span class="func">description</span>(<span class="param">self</span>): <span class="keyword">return</span> self._coffee.description() + <span class="string">", Milk"</span>
+
+<span class="keyword">class</span> <span class="func">SugarDecorator</span>:
+    <span class="keyword">def</span> <span class="func">__init__</span>(<span class="param">self</span>, <span class="param">coffee</span>):
+        self._coffee = coffee
+    <span class="keyword">def</span> <span class="func">cost</span>(<span class="param">self</span>): <span class="keyword">return</span> self._coffee.cost() + <span class="number">1</span>
+    <span class="keyword">def</span> <span class="func">description</span>(<span class="param">self</span>): <span class="keyword">return</span> self._coffee.description() + <span class="string">", Sugar"</span>
+
+order = SugarDecorator(MilkDecorator(Coffee()))
+<span class="builtin">print</span>(order.description())  <span class="comment"># "Coffee, Milk, Sugar"</span>
+<span class="builtin">print</span>(order.cost())         <span class="comment"># 8</span></code></pre>
+      <div class="insight"><strong>Key:</strong> Always use <code>@functools.wraps(func)</code> to preserve the original function's name and docstring. Decorators stack bottom-up.</div>
+    </div></div>
+  </div>
+
+  <!-- Facade -->
+  <div class="topic-card">
+    <div class="topic-header">
+      <span class="topic-title">Facade</span>
+      <div><span class="badge badge-structural">Structural</span><span class="badge badge-pattern">Simplifier</span></div>
+    </div>
+    <div class="topic-subtitle">Simple interface to a complex subsystem. Hide the complexity behind one clean API.</div>
+    <div class="expand-hint">click to expand</div>
+    <div class="topic-expand"><div class="topic-expand-inner">
+      <pre><code><span class="comment"># Complex subsystems</span>
+<span class="keyword">class</span> <span class="func">Inventory</span>:
+    <span class="keyword">def</span> <span class="func">check_stock</span>(<span class="param">self</span>, <span class="param">item</span>): <span class="keyword">return</span> <span class="builtin">True</span>
+    <span class="keyword">def</span> <span class="func">reduce_stock</span>(<span class="param">self</span>, <span class="param">item</span>): <span class="keyword">pass</span>
+
+<span class="keyword">class</span> <span class="func">Payment</span>:
+    <span class="keyword">def</span> <span class="func">charge</span>(<span class="param">self</span>, <span class="param">card</span>, <span class="param">amount</span>): <span class="keyword">return</span> <span class="builtin">True</span>
+
+<span class="keyword">class</span> <span class="func">Shipping</span>:
+    <span class="keyword">def</span> <span class="func">create_label</span>(<span class="param">self</span>, <span class="param">address</span>): <span class="keyword">return</span> <span class="string">"SHIP-123"</span>
+
+<span class="keyword">class</span> <span class="func">EmailService</span>:
+    <span class="keyword">def</span> <span class="func">send_confirmation</span>(<span class="param">self</span>, <span class="param">email</span>): <span class="keyword">pass</span>
+
+<span class="comment"># Facade — one simple method</span>
+<span class="keyword">class</span> <span class="func">OrderFacade</span>:
+    <span class="keyword">def</span> <span class="func">__init__</span>(<span class="param">self</span>):
+        self._inventory = Inventory()
+        self._payment = Payment()
+        self._shipping = Shipping()
+        self._email = EmailService()
+
+    <span class="keyword">def</span> <span class="func">place_order</span>(<span class="param">self</span>, <span class="param">item</span>, <span class="param">card</span>, <span class="param">address</span>, <span class="param">email</span>):
+        <span class="keyword">if not</span> self._inventory.check_stock(item):
+            <span class="keyword">raise</span> <span class="builtin">Exception</span>(<span class="string">"Out of stock"</span>)
+        self._payment.charge(card, item.price)
+        self._inventory.reduce_stock(item)
+        tracking = self._shipping.create_label(address)
+        self._email.send_confirmation(email)
+        <span class="keyword">return</span> tracking
+
+<span class="comment"># Client: one call instead of 5</span>
+order = OrderFacade()
+order.place_order(item, card, address, email)</code></pre>
+      <div class="insight"><strong>Key:</strong> Facade doesn't add new functionality — it simplifies existing complexity. Common in APIs, SDKs, and service layers.</div>
+    </div></div>
+  </div>
+
+  <!-- Proxy -->
+  <div class="topic-card">
+    <div class="topic-header">
+      <span class="topic-title">Proxy</span>
+      <div><span class="badge badge-structural">Structural</span><span class="badge badge-pattern">Access Control</span></div>
+    </div>
+    <div class="topic-subtitle">Placeholder that controls access to another object. Types: lazy, protection, caching, logging.</div>
+    <div class="expand-hint">click to expand</div>
+    <div class="topic-expand"><div class="topic-expand-inner">
+      <pre><code><span class="comment"># Lazy Loading Proxy</span>
+<span class="keyword">class</span> <span class="func">HeavyImage</span>:
+    <span class="keyword">def</span> <span class="func">__init__</span>(<span class="param">self</span>, <span class="param">path</span>):
+        self.path = path
+        self._load()         <span class="comment"># expensive!</span>
+    <span class="keyword">def</span> <span class="func">_load</span>(<span class="param">self</span>):
+        <span class="builtin">print</span>(f<span class="string">"Loading {self.path}..."</span>)
+    <span class="keyword">def</span> <span class="func">display</span>(<span class="param">self</span>):
+        <span class="builtin">print</span>(f<span class="string">"Displaying {self.path}"</span>)
+
+<span class="keyword">class</span> <span class="func">ImageProxy</span>:
+    <span class="keyword">def</span> <span class="func">__init__</span>(<span class="param">self</span>, <span class="param">path</span>):
+        self.path = path
+        self._image = <span class="builtin">None</span>   <span class="comment"># lazy — don't load yet</span>
+
+    <span class="keyword">def</span> <span class="func">display</span>(<span class="param">self</span>):
+        <span class="keyword">if</span> self._image <span class="keyword">is</span> <span class="builtin">None</span>:
+            self._image = HeavyImage(self.path)  <span class="comment"># load on first use</span>
+        self._image.display()
+
+<span class="comment"># Caching Proxy</span>
+<span class="keyword">class</span> <span class="func">CachingProxy</span>:
+    <span class="keyword">def</span> <span class="func">__init__</span>(<span class="param">self</span>, <span class="param">service</span>):
+        self._service = service
+        self._cache = {}
+
+    <span class="keyword">def</span> <span class="func">get_data</span>(<span class="param">self</span>, <span class="param">key</span>):
+        <span class="keyword">if</span> key <span class="keyword">not in</span> self._cache:
+            self._cache[key] = self._service.get_data(key)
+        <span class="keyword">return</span> self._cache[key]</code></pre>
+      <div class="insight"><strong>Proxy vs Decorator:</strong> Proxy controls ACCESS to the object. Decorator adds BEHAVIOR. Proxy often creates/manages the real object internally.</div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ========== BEHAVIORAL ========== -->
+<section class="section" id="behavioral">
+  <div class="section-divider"></div>
+  <div class="section-header">
+    <h2>Behavioral Patterns</h2>
+    <p>How objects communicate — Observer, Strategy, Command, Iterator, State</p>
+  </div>
+
+  <!-- Observer -->
+  <div class="topic-card">
+    <div class="topic-header">
+      <span class="topic-title">Observer (Pub/Sub)</span>
+      <div><span class="badge badge-behavioral">Behavioral</span><span class="badge badge-important">Most Asked</span></div>
+    </div>
+    <div class="topic-subtitle">When one object changes, all dependents are notified automatically. Event-driven architecture.</div>
+    <div class="expand-hint">click to expand</div>
+    <div class="topic-expand"><div class="topic-expand-inner">
+      <div class="ascii-diagram">Subject (Publisher)          Observers (Subscribers)
+┌──────────────┐            ┌───────────┐
+│  EventSystem │──notify──→ │ EmailAlert│
+│              │──notify──→ │ SlackAlert│
+│  subscribers │──notify──→ │ Dashboard │
+└──────────────┘            └───────────┘</div>
+      <pre><code><span class="keyword">class</span> <span class="func">EventSystem</span>:
+    <span class="keyword">def</span> <span class="func">__init__</span>(<span class="param">self</span>):
+        self._subscribers = {}  <span class="comment"># event_name → [callbacks]</span>
+
+    <span class="keyword">def</span> <span class="func">subscribe</span>(<span class="param">self</span>, <span class="param">event</span>, <span class="param">callback</span>):
+        <span class="keyword">if</span> event <span class="keyword">not in</span> self._subscribers:
+            self._subscribers[event] = []
+        self._subscribers[event].append(callback)
+
+    <span class="keyword">def</span> <span class="func">unsubscribe</span>(<span class="param">self</span>, <span class="param">event</span>, <span class="param">callback</span>):
+        self._subscribers[event].remove(callback)
+
+    <span class="keyword">def</span> <span class="func">emit</span>(<span class="param">self</span>, <span class="param">event</span>, <span class="param">data</span>=<span class="builtin">None</span>):
+        <span class="keyword">for</span> callback <span class="keyword">in</span> self._subscribers.get(event, []):
+            callback(data)
+
+<span class="comment"># Usage</span>
+events = EventSystem()
+
+<span class="keyword">def</span> <span class="func">send_email</span>(<span class="param">user</span>): <span class="builtin">print</span>(f<span class="string">"Email to {user}"</span>)
+<span class="keyword">def</span> <span class="func">log_signup</span>(<span class="param">user</span>): <span class="builtin">print</span>(f<span class="string">"Log: {user} signed up"</span>)
+<span class="keyword">def</span> <span class="func">send_slack</span>(<span class="param">user</span>): <span class="builtin">print</span>(f<span class="string">"Slack: new user {user}"</span>)
+
+events.subscribe(<span class="string">"user_signup"</span>, send_email)
+events.subscribe(<span class="string">"user_signup"</span>, log_signup)
+events.subscribe(<span class="string">"user_signup"</span>, send_slack)
+
+events.emit(<span class="string">"user_signup"</span>, <span class="string">"chalamaiah"</span>)
+<span class="comment"># All 3 functions called automatically!</span></code></pre>
+      <div class="insight"><strong>Key:</strong> Decouples publisher from subscribers. Publisher doesn't need to know WHO is listening. Used in: event systems, MVC, reactive programming, message queues.</div>
+    </div></div>
+  </div>
+
+  <!-- Strategy -->
+  <div class="topic-card">
+    <div class="topic-header">
+      <span class="topic-title">Strategy</span>
+      <div><span class="badge badge-behavioral">Behavioral</span><span class="badge badge-important">Most Asked</span></div>
+    </div>
+    <div class="topic-subtitle">Define a family of algorithms, make them interchangeable. Client chooses at runtime.</div>
+    <div class="expand-hint">click to expand</div>
+    <div class="topic-expand"><div class="topic-expand-inner">
+      <div class="sub-heading">Class-Based (Traditional)</div>
+      <pre><code><span class="keyword">from</span> abc <span class="keyword">import</span> ABC, abstractmethod
+
+<span class="keyword">class</span> <span class="func">PricingStrategy</span>(ABC):
+    <span class="decorator">@abstractmethod</span>
+    <span class="keyword">def</span> <span class="func">calculate</span>(<span class="param">self</span>, <span class="param">price</span>): <span class="keyword">pass</span>
+
+<span class="keyword">class</span> <span class="func">RegularPricing</span>(PricingStrategy):
+    <span class="keyword">def</span> <span class="func">calculate</span>(<span class="param">self</span>, <span class="param">price</span>): <span class="keyword">return</span> price
+
+<span class="keyword">class</span> <span class="func">PremiumPricing</span>(PricingStrategy):
+    <span class="keyword">def</span> <span class="func">calculate</span>(<span class="param">self</span>, <span class="param">price</span>): <span class="keyword">return</span> price * <span class="number">0.8</span>  <span class="comment"># 20% off</span>
+
+<span class="keyword">class</span> <span class="func">BlackFridayPricing</span>(PricingStrategy):
+    <span class="keyword">def</span> <span class="func">calculate</span>(<span class="param">self</span>, <span class="param">price</span>): <span class="keyword">return</span> price * <span class="number">0.5</span>  <span class="comment"># 50% off</span>
+
+<span class="keyword">class</span> <span class="func">ShoppingCart</span>:
+    <span class="keyword">def</span> <span class="func">__init__</span>(<span class="param">self</span>, <span class="param">strategy</span>: PricingStrategy):
+        self._strategy = strategy
+
+    <span class="keyword">def</span> <span class="func">checkout</span>(<span class="param">self</span>, <span class="param">price</span>):
+        <span class="keyword">return</span> self._strategy.calculate(price)
+
+cart = ShoppingCart(BlackFridayPricing())
+cart.checkout(<span class="number">100</span>)  <span class="comment"># 50.0</span></code></pre>
+
+      <div class="sub-heading">Pythonic (Functions as Strategies)</div>
+      <pre><code><span class="comment"># In Python, functions ARE objects — no need for classes!</span>
+<span class="keyword">def</span> <span class="func">sort_by_name</span>(<span class="param">users</span>): <span class="keyword">return</span> <span class="builtin">sorted</span>(users, key=<span class="keyword">lambda</span> u: u[<span class="string">"name"</span>])
+<span class="keyword">def</span> <span class="func">sort_by_age</span>(<span class="param">users</span>):  <span class="keyword">return</span> <span class="builtin">sorted</span>(users, key=<span class="keyword">lambda</span> u: u[<span class="string">"age"</span>])
+<span class="keyword">def</span> <span class="func">sort_by_score</span>(<span class="param">users</span>): <span class="keyword">return</span> <span class="builtin">sorted</span>(users, key=<span class="keyword">lambda</span> u: -u[<span class="string">"score"</span>])
+
+strategies = {
+    <span class="string">"name"</span>: sort_by_name,
+    <span class="string">"age"</span>: sort_by_age,
+    <span class="string">"score"</span>: sort_by_score,
+}
+
+<span class="comment"># Pick strategy at runtime</span>
+result = strategies[<span class="string">"age"</span>](users)</code></pre>
+      <div class="insight"><strong>Key:</strong> In Python, first-class functions often replace Strategy classes. Dict of functions = Pythonic strategy pattern. Use classes when strategies have state.</div>
+    </div></div>
+  </div>
+
+  <!-- Command -->
+  <div class="topic-card">
+    <div class="topic-header">
+      <span class="topic-title">Command</span>
+      <div><span class="badge badge-behavioral">Behavioral</span><span class="badge badge-pattern">Undo/Redo</span></div>
+    </div>
+    <div class="topic-subtitle">Encapsulate a request as an object. Enables undo/redo, queuing, and logging of operations.</div>
+    <div class="expand-hint">click to expand</div>
+    <div class="topic-expand"><div class="topic-expand-inner">
+      <pre><code><span class="keyword">from</span> abc <span class="keyword">import</span> ABC, abstractmethod
+
+<span class="keyword">class</span> <span class="func">Command</span>(ABC):
+    <span class="decorator">@abstractmethod</span>
+    <span class="keyword">def</span> <span class="func">execute</span>(<span class="param">self</span>): <span class="keyword">pass</span>
+    <span class="decorator">@abstractmethod</span>
+    <span class="keyword">def</span> <span class="func">undo</span>(<span class="param">self</span>): <span class="keyword">pass</span>
+
+<span class="keyword">class</span> <span class="func">AddTextCommand</span>(Command):
+    <span class="keyword">def</span> <span class="func">__init__</span>(<span class="param">self</span>, <span class="param">doc</span>, <span class="param">text</span>):
+        self.doc = doc
+        self.text = text
+
+    <span class="keyword">def</span> <span class="func">execute</span>(<span class="param">self</span>):
+        self.doc.content += self.text
+
+    <span class="keyword">def</span> <span class="func">undo</span>(<span class="param">self</span>):
+        self.doc.content = self.doc.content[:-<span class="builtin">len</span>(self.text)]
+
+<span class="keyword">class</span> <span class="func">Editor</span>:
+    <span class="keyword">def</span> <span class="func">__init__</span>(<span class="param">self</span>):
+        self.content = <span class="string">""</span>
+        self._history = []
+
+    <span class="keyword">def</span> <span class="func">execute</span>(<span class="param">self</span>, <span class="param">command</span>):
+        command.execute()
+        self._history.append(command)
+
+    <span class="keyword">def</span> <span class="func">undo</span>(<span class="param">self</span>):
+        <span class="keyword">if</span> self._history:
+            cmd = self._history.pop()
+            cmd.undo()
+
+<span class="comment"># Usage</span>
+editor = Editor()
+editor.execute(AddTextCommand(editor, <span class="string">"Hello "</span>))
+editor.execute(AddTextCommand(editor, <span class="string">"World"</span>))
+<span class="builtin">print</span>(editor.content)   <span class="comment"># "Hello World"</span>
+editor.undo()
+<span class="builtin">print</span>(editor.content)   <span class="comment"># "Hello "</span></code></pre>
+      <div class="insight"><strong>Key:</strong> Each command stores enough state to undo itself. History stack enables unlimited undo. Used in: text editors, transactions, task queues.</div>
+    </div></div>
+  </div>
+
+  <!-- Iterator -->
+  <div class="topic-card">
+    <div class="topic-header">
+      <span class="topic-title">Iterator & Generator</span>
+      <div><span class="badge badge-behavioral">Behavioral</span><span class="badge badge-python">Very Pythonic</span></div>
+    </div>
+    <div class="topic-subtitle">Traverse a collection without exposing internals. Python's <code>yield</code> makes this trivial.</div>
+    <div class="expand-hint">click to expand</div>
+    <div class="topic-expand"><div class="topic-expand-inner">
+      <div class="side-grid">
+        <div>
+          <div class="sub-heading">Iterator Protocol</div>
+          <pre><code><span class="keyword">class</span> <span class="func">CountDown</span>:
+    <span class="keyword">def</span> <span class="func">__init__</span>(<span class="param">self</span>, <span class="param">start</span>):
+        self.current = start
+
+    <span class="keyword">def</span> <span class="func">__iter__</span>(<span class="param">self</span>):
+        <span class="keyword">return</span> self
+
+    <span class="keyword">def</span> <span class="func">__next__</span>(<span class="param">self</span>):
+        <span class="keyword">if</span> self.current <= <span class="number">0</span>:
+            <span class="keyword">raise</span> <span class="builtin">StopIteration</span>
+        val = self.current
+        self.current -= <span class="number">1</span>
+        <span class="keyword">return</span> val
+
+<span class="keyword">for</span> n <span class="keyword">in</span> CountDown(<span class="number">5</span>):
+    <span class="builtin">print</span>(n)  <span class="comment"># 5,4,3,2,1</span></code></pre>
+        </div>
+        <div>
+          <div class="sub-heading">Generator (Pythonic)</div>
+          <pre><code><span class="comment"># yield makes it trivial!</span>
+<span class="keyword">def</span> <span class="func">countdown</span>(<span class="param">n</span>):
+    <span class="keyword">while</span> n > <span class="number">0</span>:
+        <span class="keyword">yield</span> n
+        n -= <span class="number">1</span>
+
+<span class="keyword">for</span> n <span class="keyword">in</span> countdown(<span class="number">5</span>):
+    <span class="builtin">print</span>(n)
+
+<span class="comment"># Infinite generator</span>
+<span class="keyword">def</span> <span class="func">fibonacci</span>():
+    a, b = <span class="number">0</span>, <span class="number">1</span>
+    <span class="keyword">while</span> <span class="builtin">True</span>:
+        <span class="keyword">yield</span> a
+        a, b = b, a + b
+
+<span class="comment"># Lazy — only computes on demand</span>
+fib = fibonacci()
+[<span class="builtin">next</span>(fib) <span class="keyword">for</span> _ <span class="keyword">in</span> <span class="builtin">range</span>(<span class="number">10</span>)]
+<span class="comment"># [0, 1, 1, 2, 3, 5, 8, 13, 21, 34]</span></code></pre>
+        </div>
+      </div>
+      <div class="insight"><strong>Key:</strong> Implement <code>__iter__</code> + <code>__next__</code> for iterator protocol. Or just use <code>yield</code> (generator). Generators are lazy — memory efficient for large datasets.</div>
+    </div></div>
+  </div>
+
+  <!-- State -->
+  <div class="topic-card">
+    <div class="topic-header">
+      <span class="topic-title">State</span>
+      <div><span class="badge badge-behavioral">Behavioral</span><span class="badge badge-pattern">State Machine</span></div>
+    </div>
+    <div class="topic-subtitle">Object changes behavior when its internal state changes. Appears to change its class.</div>
+    <div class="expand-hint">click to expand</div>
+    <div class="topic-expand"><div class="topic-expand-inner">
+      <div class="ascii-diagram">Order States:
+  [Pending] ──confirm──→ [Confirmed] ──ship──→ [Shipped] ──deliver──→ [Delivered]
+      │                       │
+      └──cancel──→ [Cancelled] ←──cancel──┘</div>
+      <pre><code><span class="keyword">from</span> abc <span class="keyword">import</span> ABC, abstractmethod
+
+<span class="keyword">class</span> <span class="func">OrderState</span>(ABC):
+    <span class="decorator">@abstractmethod</span>
+    <span class="keyword">def</span> <span class="func">confirm</span>(<span class="param">self</span>, <span class="param">order</span>): <span class="keyword">pass</span>
+    <span class="decorator">@abstractmethod</span>
+    <span class="keyword">def</span> <span class="func">ship</span>(<span class="param">self</span>, <span class="param">order</span>): <span class="keyword">pass</span>
+    <span class="decorator">@abstractmethod</span>
+    <span class="keyword">def</span> <span class="func">cancel</span>(<span class="param">self</span>, <span class="param">order</span>): <span class="keyword">pass</span>
+
+<span class="keyword">class</span> <span class="func">PendingState</span>(OrderState):
+    <span class="keyword">def</span> <span class="func">confirm</span>(<span class="param">self</span>, <span class="param">order</span>):
+        order.state = ConfirmedState()
+        <span class="keyword">return</span> <span class="string">"Order confirmed!"</span>
+    <span class="keyword">def</span> <span class="func">ship</span>(<span class="param">self</span>, <span class="param">order</span>):
+        <span class="keyword">return</span> <span class="string">"Can't ship — not confirmed yet"</span>
+    <span class="keyword">def</span> <span class="func">cancel</span>(<span class="param">self</span>, <span class="param">order</span>):
+        order.state = CancelledState()
+        <span class="keyword">return</span> <span class="string">"Order cancelled"</span>
+
+<span class="keyword">class</span> <span class="func">ConfirmedState</span>(OrderState):
+    <span class="keyword">def</span> <span class="func">confirm</span>(<span class="param">self</span>, <span class="param">order</span>): <span class="keyword">return</span> <span class="string">"Already confirmed"</span>
+    <span class="keyword">def</span> <span class="func">ship</span>(<span class="param">self</span>, <span class="param">order</span>):
+        order.state = ShippedState()
+        <span class="keyword">return</span> <span class="string">"Order shipped!"</span>
+    <span class="keyword">def</span> <span class="func">cancel</span>(<span class="param">self</span>, <span class="param">order</span>):
+        order.state = CancelledState()
+        <span class="keyword">return</span> <span class="string">"Order cancelled"</span>
+
+<span class="keyword">class</span> <span class="func">ShippedState</span>(OrderState):
+    <span class="keyword">def</span> <span class="func">confirm</span>(<span class="param">self</span>, <span class="param">order</span>): <span class="keyword">return</span> <span class="string">"Already shipped"</span>
+    <span class="keyword">def</span> <span class="func">ship</span>(<span class="param">self</span>, <span class="param">order</span>): <span class="keyword">return</span> <span class="string">"Already shipped"</span>
+    <span class="keyword">def</span> <span class="func">cancel</span>(<span class="param">self</span>, <span class="param">order</span>): <span class="keyword">return</span> <span class="string">"Can't cancel — already shipped"</span>
+
+<span class="keyword">class</span> <span class="func">CancelledState</span>(OrderState):
+    <span class="keyword">def</span> <span class="func">confirm</span>(<span class="param">self</span>, <span class="param">order</span>): <span class="keyword">return</span> <span class="string">"Cancelled — can't confirm"</span>
+    <span class="keyword">def</span> <span class="func">ship</span>(<span class="param">self</span>, <span class="param">order</span>): <span class="keyword">return</span> <span class="string">"Cancelled — can't ship"</span>
+    <span class="keyword">def</span> <span class="func">cancel</span>(<span class="param">self</span>, <span class="param">order</span>): <span class="keyword">return</span> <span class="string">"Already cancelled"</span>
+
+<span class="keyword">class</span> <span class="func">Order</span>:
+    <span class="keyword">def</span> <span class="func">__init__</span>(<span class="param">self</span>):
+        self.state = PendingState()
+    <span class="keyword">def</span> <span class="func">confirm</span>(<span class="param">self</span>):  <span class="keyword">return</span> self.state.confirm(self)
+    <span class="keyword">def</span> <span class="func">ship</span>(<span class="param">self</span>):     <span class="keyword">return</span> self.state.ship(self)
+    <span class="keyword">def</span> <span class="func">cancel</span>(<span class="param">self</span>):   <span class="keyword">return</span> self.state.cancel(self)
+
+order = Order()
+<span class="builtin">print</span>(order.ship())     <span class="comment"># "Can't ship — not confirmed yet"</span>
+<span class="builtin">print</span>(order.confirm())  <span class="comment"># "Order confirmed!"</span>
+<span class="builtin">print</span>(order.ship())     <span class="comment"># "Order shipped!"</span>
+<span class="builtin">print</span>(order.cancel())   <span class="comment"># "Can't cancel — already shipped"</span></code></pre>
+      <div class="insight"><strong>Key:</strong> Each state is a class. Transitions change <code>order.state</code>. Eliminates massive if/elif chains. Used in: order processing, game states, UI workflows.</div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ========== PYTHONIC PATTERNS ========== -->
+<section class="section" id="pythonic">
+  <div class="section-divider"></div>
+  <div class="section-header">
+    <h2>Pythonic Patterns</h2>
+    <p>Python-specific patterns using dunder methods, context managers, and metaclasses</p>
+  </div>
+
+  <div class="topic-card">
+    <div class="topic-header">
+      <span class="topic-title">Context Manager (with statement)</span>
+      <div><span class="badge badge-python">Pythonic</span><span class="badge badge-important">Must Know</span></div>
+    </div>
+    <div class="topic-subtitle">Automatic resource cleanup — files, locks, DB connections. Guarantees cleanup even on exceptions.</div>
+    <div class="expand-hint">click to expand</div>
+    <div class="topic-expand"><div class="topic-expand-inner">
+      <div class="side-grid">
+        <div>
+          <div class="sub-heading">Class-Based</div>
+          <pre><code><span class="keyword">class</span> <span class="func">Timer</span>:
+    <span class="keyword">def</span> <span class="func">__enter__</span>(<span class="param">self</span>):
+        self.start = time.time()
+        <span class="keyword">return</span> self
+
+    <span class="keyword">def</span> <span class="func">__exit__</span>(<span class="param">self</span>, *args):
+        self.elapsed = time.time() - self.start
+        <span class="builtin">print</span>(f<span class="string">"Took {self.elapsed:.3f}s"</span>)
+
+<span class="keyword">with</span> Timer() <span class="keyword">as</span> t:
+    <span class="comment"># do work...</span>
+    time.sleep(<span class="number">1</span>)</code></pre>
+        </div>
+        <div>
+          <div class="sub-heading">Using contextmanager</div>
+          <pre><code><span class="keyword">from</span> contextlib <span class="keyword">import</span> contextmanager
+
+<span class="decorator">@contextmanager</span>
+<span class="keyword">def</span> <span class="func">managed_file</span>(<span class="param">path</span>):
+    f = <span class="builtin">open</span>(path, <span class="string">'w'</span>)
+    <span class="keyword">try</span>:
+        <span class="keyword">yield</span> f       <span class="comment"># give to caller</span>
+    <span class="keyword">finally</span>:
+        f.close()     <span class="comment"># always cleanup</span>
+
+<span class="keyword">with</span> managed_file(<span class="string">"out.txt"</span>) <span class="keyword">as</span> f:
+    f.write(<span class="string">"Hello"</span>)</code></pre>
+        </div>
+      </div>
+      <div class="insight"><strong>Key:</strong> <code>__enter__</code> sets up, <code>__exit__</code> tears down. <code>__exit__</code> runs even if exception occurs. Use <code>@contextmanager</code> + <code>yield</code> for quick version.</div>
+    </div></div>
+  </div>
+
+  <div class="topic-card">
+    <div class="topic-header">
+      <span class="topic-title">Dunder Methods (Magic Methods)</span>
+      <div><span class="badge badge-python">Pythonic</span><span class="badge badge-important">Must Know</span></div>
+    </div>
+    <div class="topic-subtitle">Make your classes behave like built-in types — printable, comparable, iterable, callable.</div>
+    <div class="expand-hint">click to expand</div>
+    <div class="topic-expand"><div class="topic-expand-inner">
+      <pre><code><span class="keyword">class</span> <span class="func">Money</span>:
+    <span class="keyword">def</span> <span class="func">__init__</span>(<span class="param">self</span>, <span class="param">amount</span>, <span class="param">currency</span>=<span class="string">"USD"</span>):
+        self.amount = amount
+        self.currency = currency
+
+    <span class="keyword">def</span> <span class="func">__repr__</span>(<span class="param">self</span>):          <span class="comment"># developer-friendly string</span>
+        <span class="keyword">return</span> f<span class="string">"Money({self.amount}, '{self.currency}')"</span>
+
+    <span class="keyword">def</span> <span class="func">__str__</span>(<span class="param">self</span>):           <span class="comment"># user-friendly string</span>
+        <span class="keyword">return</span> f<span class="string">"${self.amount:.2f}"</span>
+
+    <span class="keyword">def</span> <span class="func">__add__</span>(<span class="param">self</span>, <span class="param">other</span>):   <span class="comment"># m1 + m2</span>
+        <span class="keyword">return</span> Money(self.amount + other.amount)
+
+    <span class="keyword">def</span> <span class="func">__eq__</span>(<span class="param">self</span>, <span class="param">other</span>):    <span class="comment"># m1 == m2</span>
+        <span class="keyword">return</span> self.amount == other.amount
+
+    <span class="keyword">def</span> <span class="func">__lt__</span>(<span class="param">self</span>, <span class="param">other</span>):    <span class="comment"># m1 < m2 (enables sorting)</span>
+        <span class="keyword">return</span> self.amount < other.amount
+
+    <span class="keyword">def</span> <span class="func">__len__</span>(<span class="param">self</span>):          <span class="comment"># len(m)</span>
+        <span class="keyword">return</span> <span class="builtin">int</span>(self.amount)
+
+    <span class="keyword">def</span> <span class="func">__bool__</span>(<span class="param">self</span>):         <span class="comment"># if m:</span>
+        <span class="keyword">return</span> self.amount > <span class="number">0</span>
+
+    <span class="keyword">def</span> <span class="func">__call__</span>(<span class="param">self</span>, <span class="param">rate</span>):   <span class="comment"># m(1.2) — makes object callable</span>
+        <span class="keyword">return</span> Money(self.amount * rate)</code></pre>
+      <div style="overflow-x: auto;">
+        <table class="cmp-table">
+          <thead><tr><th>Method</th><th>Triggered by</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><code>__init__</code></td><td><code>obj = Class()</code></td><td>Constructor</td></tr>
+            <tr><td><code>__repr__</code></td><td><code>repr(obj)</code></td><td>Debug string</td></tr>
+            <tr><td><code>__str__</code></td><td><code>str(obj)</code>, <code>print(obj)</code></td><td>Display string</td></tr>
+            <tr><td><code>__eq__</code>, <code>__lt__</code></td><td><code>==</code>, <code>&lt;</code></td><td>Comparison</td></tr>
+            <tr><td><code>__add__</code>, <code>__mul__</code></td><td><code>+</code>, <code>*</code></td><td>Arithmetic</td></tr>
+            <tr><td><code>__len__</code></td><td><code>len(obj)</code></td><td>Length</td></tr>
+            <tr><td><code>__getitem__</code></td><td><code>obj[key]</code></td><td>Indexing</td></tr>
+            <tr><td><code>__iter__</code>, <code>__next__</code></td><td><code>for x in obj</code></td><td>Iteration</td></tr>
+            <tr><td><code>__call__</code></td><td><code>obj()</code></td><td>Make callable</td></tr>
+            <tr><td><code>__enter__</code>, <code>__exit__</code></td><td><code>with obj</code></td><td>Context manager</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="topic-card">
+    <div class="topic-header">
+      <span class="topic-title">Dataclasses & Property</span>
+      <div><span class="badge badge-python">Pythonic</span><span class="badge badge-pattern">Modern Python</span></div>
+    </div>
+    <div class="topic-subtitle">Reduce boilerplate for data-holding classes. <code>@property</code> for computed attributes.</div>
+    <div class="expand-hint">click to expand</div>
+    <div class="topic-expand"><div class="topic-expand-inner">
+      <pre><code><span class="keyword">from</span> dataclasses <span class="keyword">import</span> dataclass, field
+
+<span class="decorator">@dataclass</span>
+<span class="keyword">class</span> <span class="func">User</span>:
+    name: <span class="builtin">str</span>
+    email: <span class="builtin">str</span>
+    age: <span class="builtin">int</span> = <span class="number">0</span>
+    tags: <span class="builtin">list</span> = field(default_factory=<span class="builtin">list</span>)
+
+    <span class="comment"># Auto-generates: __init__, __repr__, __eq__</span>
+
+<span class="decorator">@dataclass</span>(frozen=<span class="builtin">True</span>)  <span class="comment"># immutable</span>
+<span class="keyword">class</span> <span class="func">Point</span>:
+    x: <span class="builtin">float</span>
+    y: <span class="builtin">float</span>
+
+<span class="comment"># @property — computed attribute with getter/setter</span>
+<span class="keyword">class</span> <span class="func">Circle</span>:
+    <span class="keyword">def</span> <span class="func">__init__</span>(<span class="param">self</span>, <span class="param">radius</span>):
+        self._radius = radius
+
+    <span class="decorator">@property</span>
+    <span class="keyword">def</span> <span class="func">radius</span>(<span class="param">self</span>):
+        <span class="keyword">return</span> self._radius
+
+    <span class="decorator">@radius.setter</span>
+    <span class="keyword">def</span> <span class="func">radius</span>(<span class="param">self</span>, <span class="param">value</span>):
+        <span class="keyword">if</span> value < <span class="number">0</span>:
+            <span class="keyword">raise</span> <span class="builtin">ValueError</span>(<span class="string">"Radius must be positive"</span>)
+        self._radius = value
+
+    <span class="decorator">@property</span>
+    <span class="keyword">def</span> <span class="func">area</span>(<span class="param">self</span>):          <span class="comment"># read-only computed</span>
+        <span class="keyword">return</span> <span class="number">3.14159</span> * self._radius ** <span class="number">2</span>
+
+c = Circle(<span class="number">5</span>)
+<span class="builtin">print</span>(c.area)      <span class="comment"># 78.54 — accessed like attribute, computed like method</span></code></pre>
+      <div class="insight"><strong>Key:</strong> <code>@dataclass</code> auto-generates __init__, __repr__, __eq__. Use <code>frozen=True</code> for immutable. <code>field(default_factory=list)</code> for mutable defaults.</div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ========== SOLID ========== -->
+<section class="section" id="solid">
+  <div class="section-divider"></div>
+  <div class="section-header">
+    <h2>SOLID Principles</h2>
+    <p>Five principles of object-oriented design — the foundation of clean architecture</p>
+  </div>
+
+  <div class="topic-card">
+    <div class="topic-header">
+      <span class="topic-title">S — Single Responsibility Principle</span>
+      <div><span class="badge badge-pattern">SOLID</span></div>
+    </div>
+    <div class="topic-subtitle">A class should have only ONE reason to change. One class = one job.</div>
+    <div class="expand-hint">click to expand</div>
+    <div class="topic-expand"><div class="topic-expand-inner">
+      <div class="side-grid">
+        <div>
+          <div class="sub-heading" style="color: var(--red);">Bad</div>
+          <pre><code><span class="keyword">class</span> <span class="func">User</span>:
+    <span class="keyword">def</span> <span class="func">save_to_db</span>(<span class="param">self</span>): ...
+    <span class="keyword">def</span> <span class="func">send_email</span>(<span class="param">self</span>): ...
+    <span class="keyword">def</span> <span class="func">generate_report</span>(<span class="param">self</span>): ...
+<span class="comment"># 3 reasons to change!</span></code></pre>
+        </div>
+        <div>
+          <div class="sub-heading" style="color: var(--green);">Good</div>
+          <pre><code><span class="keyword">class</span> <span class="func">User</span>: ...           <span class="comment"># data only</span>
+<span class="keyword">class</span> <span class="func">UserRepository</span>: ...  <span class="comment"># DB operations</span>
+<span class="keyword">class</span> <span class="func">EmailService</span>: ...    <span class="comment"># email logic</span>
+<span class="keyword">class</span> <span class="func">ReportGenerator</span>: ... <span class="comment"># reports</span></code></pre>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="topic-card">
+    <div class="topic-header">
+      <span class="topic-title">O — Open/Closed Principle</span>
+      <div><span class="badge badge-pattern">SOLID</span></div>
+    </div>
+    <div class="topic-subtitle">Open for extension, closed for modification. Add new behavior without changing existing code.</div>
+    <div class="expand-hint">click to expand</div>
+    <div class="topic-expand"><div class="topic-expand-inner">
+      <div class="side-grid">
+        <div>
+          <div class="sub-heading" style="color: var(--red);">Bad — modify existing code</div>
+          <pre><code><span class="keyword">def</span> <span class="func">calculate_area</span>(<span class="param">shape</span>):
+    <span class="keyword">if</span> shape.type == <span class="string">"circle"</span>:
+        <span class="keyword">return</span> <span class="number">3.14</span> * shape.r ** <span class="number">2</span>
+    <span class="keyword">elif</span> shape.type == <span class="string">"rect"</span>:
+        <span class="keyword">return</span> shape.w * shape.h
+    <span class="comment"># Must modify to add triangle!</span></code></pre>
+        </div>
+        <div>
+          <div class="sub-heading" style="color: var(--green);">Good — extend via new class</div>
+          <pre><code><span class="keyword">class</span> <span class="func">Shape</span>(ABC):
+    <span class="decorator">@abstractmethod</span>
+    <span class="keyword">def</span> <span class="func">area</span>(<span class="param">self</span>): <span class="keyword">pass</span>
+
+<span class="keyword">class</span> <span class="func">Circle</span>(Shape):
+    <span class="keyword">def</span> <span class="func">area</span>(<span class="param">self</span>): <span class="keyword">return</span> <span class="number">3.14</span>*self.r**<span class="number">2</span>
+
+<span class="keyword">class</span> <span class="func">Triangle</span>(Shape):  <span class="comment"># NEW!</span>
+    <span class="keyword">def</span> <span class="func">area</span>(<span class="param">self</span>): <span class="keyword">return</span> ...
+<span class="comment"># No existing code changed</span></code></pre>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="topic-card">
+    <div class="topic-header">
+      <span class="topic-title">L — Liskov Substitution Principle</span>
+      <div><span class="badge badge-pattern">SOLID</span></div>
+    </div>
+    <div class="topic-subtitle">Subtypes must be substitutable for their base types without breaking behavior.</div>
+    <div class="expand-hint">click to expand</div>
+    <div class="topic-expand"><div class="topic-expand-inner">
+      <div class="side-grid">
+        <div>
+          <div class="sub-heading" style="color: var(--red);">Bad — Square breaks Rectangle</div>
+          <pre><code><span class="keyword">class</span> <span class="func">Rectangle</span>:
+    <span class="keyword">def</span> <span class="func">set_width</span>(<span class="param">self</span>, <span class="param">w</span>): self.w = w
+    <span class="keyword">def</span> <span class="func">set_height</span>(<span class="param">self</span>, <span class="param">h</span>): self.h = h
+
+<span class="keyword">class</span> <span class="func">Square</span>(Rectangle):
+    <span class="keyword">def</span> <span class="func">set_width</span>(<span class="param">self</span>, <span class="param">w</span>):
+        self.w = self.h = w  <span class="comment"># surprise!</span>
+<span class="comment"># Violates expectations of Rectangle</span></code></pre>
+        </div>
+        <div>
+          <div class="sub-heading" style="color: var(--green);">Good — separate abstractions</div>
+          <pre><code><span class="keyword">class</span> <span class="func">Shape</span>(ABC):
+    <span class="decorator">@abstractmethod</span>
+    <span class="keyword">def</span> <span class="func">area</span>(<span class="param">self</span>): <span class="keyword">pass</span>
+
+<span class="keyword">class</span> <span class="func">Rectangle</span>(Shape):
+    <span class="keyword">def</span> <span class="func">area</span>(<span class="param">self</span>): <span class="keyword">return</span> self.w * self.h
+
+<span class="keyword">class</span> <span class="func">Square</span>(Shape):
+    <span class="keyword">def</span> <span class="func">area</span>(<span class="param">self</span>): <span class="keyword">return</span> self.side ** <span class="number">2</span>
+<span class="comment"># Both work wherever Shape is expected</span></code></pre>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="topic-card">
+    <div class="topic-header">
+      <span class="topic-title">I — Interface Segregation Principle</span>
+      <div><span class="badge badge-pattern">SOLID</span></div>
+    </div>
+    <div class="topic-subtitle">Don't force classes to implement methods they don't use. Many small interfaces > one fat interface.</div>
+    <div class="expand-hint">click to expand</div>
+    <div class="topic-expand"><div class="topic-expand-inner">
+      <div class="side-grid">
+        <div>
+          <div class="sub-heading" style="color: var(--red);">Bad — fat interface</div>
+          <pre><code><span class="keyword">class</span> <span class="func">Worker</span>(ABC):
+    <span class="decorator">@abstractmethod</span>
+    <span class="keyword">def</span> <span class="func">work</span>(<span class="param">self</span>): <span class="keyword">pass</span>
+    <span class="decorator">@abstractmethod</span>
+    <span class="keyword">def</span> <span class="func">eat</span>(<span class="param">self</span>): <span class="keyword">pass</span>
+
+<span class="keyword">class</span> <span class="func">Robot</span>(Worker):
+    <span class="keyword">def</span> <span class="func">work</span>(<span class="param">self</span>): ...
+    <span class="keyword">def</span> <span class="func">eat</span>(<span class="param">self</span>): <span class="keyword">pass</span>  <span class="comment"># forced!</span></code></pre>
+        </div>
+        <div>
+          <div class="sub-heading" style="color: var(--green);">Good — segregated</div>
+          <pre><code><span class="keyword">class</span> <span class="func">Workable</span>(ABC):
+    <span class="decorator">@abstractmethod</span>
+    <span class="keyword">def</span> <span class="func">work</span>(<span class="param">self</span>): <span class="keyword">pass</span>
+
+<span class="keyword">class</span> <span class="func">Eatable</span>(ABC):
+    <span class="decorator">@abstractmethod</span>
+    <span class="keyword">def</span> <span class="func">eat</span>(<span class="param">self</span>): <span class="keyword">pass</span>
+
+<span class="keyword">class</span> <span class="func">Robot</span>(Workable): <span class="comment"># only work</span>
+    <span class="keyword">def</span> <span class="func">work</span>(<span class="param">self</span>): ...</code></pre>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="topic-card">
+    <div class="topic-header">
+      <span class="topic-title">D — Dependency Inversion Principle</span>
+      <div><span class="badge badge-pattern">SOLID</span></div>
+    </div>
+    <div class="topic-subtitle">Depend on abstractions, not concretions. High-level modules shouldn't depend on low-level modules.</div>
+    <div class="expand-hint">click to expand</div>
+    <div class="topic-expand"><div class="topic-expand-inner">
+      <div class="side-grid">
+        <div>
+          <div class="sub-heading" style="color: var(--red);">Bad — depends on concrete</div>
+          <pre><code><span class="keyword">class</span> <span class="func">MySQLDatabase</span>:
+    <span class="keyword">def</span> <span class="func">save</span>(<span class="param">self</span>, <span class="param">data</span>): ...
+
+<span class="keyword">class</span> <span class="func">UserService</span>:
+    <span class="keyword">def</span> <span class="func">__init__</span>(<span class="param">self</span>):
+        self.db = MySQLDatabase()  <span class="comment"># locked in!</span></code></pre>
+        </div>
+        <div>
+          <div class="sub-heading" style="color: var(--green);">Good — depends on abstract</div>
+          <pre><code><span class="keyword">class</span> <span class="func">Database</span>(ABC):
+    <span class="decorator">@abstractmethod</span>
+    <span class="keyword">def</span> <span class="func">save</span>(<span class="param">self</span>, <span class="param">data</span>): <span class="keyword">pass</span>
+
+<span class="keyword">class</span> <span class="func">UserService</span>:
+    <span class="keyword">def</span> <span class="func">__init__</span>(<span class="param">self</span>, <span class="param">db</span>: Database):
+        self.db = db  <span class="comment"># inject any DB!</span></code></pre>
+        </div>
+      </div>
+      <div class="insight"><strong>Key:</strong> Inject dependencies via constructor. Makes testing easy (pass mock DB). This is Dependency Injection — the most practical SOLID principle.</div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ========== CHEAT SHEET ========== -->
+<section class="section" id="cheatsheet">
+  <div class="section-divider"></div>
+  <div class="section-header">
+    <h2>Pattern Cheat Sheet</h2>
+    <p>Quick reference — which pattern to use when</p>
+  </div>
+
+  <div style="overflow-x: auto;">
+    <table class="cmp-table">
+      <thead><tr><th>Problem</th><th>Pattern</th><th>Python Shortcut</th></tr></thead>
+      <tbody>
+        <tr><td>Need exactly one instance</td><td><strong>Singleton</strong></td><td>Module-level variable</td></tr>
+        <tr><td>Create objects without knowing class</td><td><strong>Factory</strong></td><td>Dict of classes</td></tr>
+        <tr><td>Build complex objects step by step</td><td><strong>Builder</strong></td><td><code>@dataclass</code> with defaults</td></tr>
+        <tr><td>Clone existing objects</td><td><strong>Prototype</strong></td><td><code>copy.deepcopy()</code></td></tr>
+        <tr><td>Make incompatible interfaces work</td><td><strong>Adapter</strong></td><td>Wrapper class</td></tr>
+        <tr><td>Add behavior dynamically</td><td><strong>Decorator</strong></td><td><code>@decorator</code> syntax</td></tr>
+        <tr><td>Simplify complex subsystem</td><td><strong>Facade</strong></td><td>Wrapper function/class</td></tr>
+        <tr><td>Control access to object</td><td><strong>Proxy</strong></td><td><code>@property</code>, <code>__getattr__</code></td></tr>
+        <tr><td>Notify on state changes</td><td><strong>Observer</strong></td><td>Callback lists, signals</td></tr>
+        <tr><td>Swap algorithms at runtime</td><td><strong>Strategy</strong></td><td>Dict of functions</td></tr>
+        <tr><td>Undo/redo operations</td><td><strong>Command</strong></td><td>Command objects + history stack</td></tr>
+        <tr><td>Traverse collection</td><td><strong>Iterator</strong></td><td><code>yield</code> (generator)</td></tr>
+        <tr><td>Object behaves differently per state</td><td><strong>State</strong></td><td>State classes</td></tr>
+        <tr><td>Auto cleanup resources</td><td><strong>Context Manager</strong></td><td><code>with</code> + <code>__enter__/__exit__</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer style="text-align: center; padding: 40px 20px; color: var(--text-muted); font-size: 0.8rem; border-top: 1px solid var(--border);">
+  <div style="display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-bottom: 12px;">
+    <a href="index.html" style="color: var(--accent); text-decoration: none; font-weight: 600;">← Coding Interview Prep</a>
+    <a href="data-structures.html" style="color: var(--purple); text-decoration: none; font-weight: 600;">← DS & Algorithms</a>
+    <a href="dsa-advanced.html" style="color: var(--pink); text-decoration: none; font-weight: 600;">← Advanced DSA</a>
+  </div>
+  <p>Quick Reference — Built for rapid interview prep</p>
+</footer>
+
+<button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+  document.querySelectorAll('.topic-card').forEach(card => {
+    card.addEventListener('click', e => { if (e.target.tagName !== 'A') card.classList.toggle('expanded'); });
+  });
+  window.addEventListener('scroll', () => {
+    document.getElementById('scrollTop').classList.toggle('visible', window.scrollY > 400);
+  });
+  document.querySelectorAll('.nav-links a[href^="#"]').forEach(link => {
+    link.addEventListener('click', e => { e.preventDefault(); const t = document.querySelector(link.getAttribute('href')); if (t) t.scrollIntoView({behavior:'smooth',block:'start'}); });
+  });
+  const sections = document.querySelectorAll('.section[id]');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => { if (window.scrollY >= s.offsetTop - 100) current = s.getAttribute('id'); });
+    document.querySelectorAll('.nav-links a[href^="#"]').forEach(l => { l.classList.toggle('active', l.getAttribute('href') === '#' + current); });
+  });
+</script>
+</body>
+</html>
